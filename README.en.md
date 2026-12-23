@@ -26,7 +26,7 @@
 
 
 
-!\[ChessLab Preview](docs/images/preview.png)
+![ChessLab Preview](docs/images/preview-en.png)
 
 
 

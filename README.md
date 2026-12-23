@@ -12,7 +12,7 @@
 
 [📥 **Scarica l'ultima release**](https://github.com/C3sar312/ChessLab/releases/latest) · [📖 Documentazione](docs/) · [🐛 Segnala un bug](https://github.com/C3sar312/ChessLab/issues) · [🇬🇧 Read in English](README.en.md)
 
-![ChessLab Preview](docs/images/preview.png)
+![ChessLab Preview](docs/images/preview-it.png)
 
 </div>
 
