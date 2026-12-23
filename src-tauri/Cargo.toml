@@ -1,10 +1,10 @@
 [package]
 name = "chesslab"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Applicazione desktop nativa per l'analisi scacchistica"
+authors = ["ChessLab contributors"]
 license = ""
-repository = ""
+repository = "https://github.com/C3sar312/ChessLab"
 edition = "2024"
 rust-version = "1.97"
 
