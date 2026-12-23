@@ -28,8 +28,6 @@
 - **Dati sempre tuoi:** salvataggio locale in SQLite (separato dalla cartella di installazione), importazione PGN e backup/ripristino.
 - **Interfaccia bilingue e moderna:** italiano/inglese, 4 temi inclusi (*Obsidian, Snow, Midnight, Liquid Glass*) e layout adattivo.
 
-> **Download rapido:** la release **ChessLab 0.1.0** è disponibile nella sezione **Releases** su GitHub (creata manualmente; il workflow `.github/workflows/windows.yml` genera l'artefatto NSIS senza pubblicare automaticamente una release).
-
 # ChessLab
 
 Applicazione desktop scacchistica per Windows x64, con interfaccia italiana e inglese. Tauri 2 ospita l’interfaccia React e il backend Rust con SQLite.
