@@ -20,8 +20,6 @@ In Impostazioni → Aspetto si scelgono tema, pezzi, animazioni e suono. In Game
 
 Il flusso account, le viste desktop e le impostazioni sono descritti in [docs/account-workflow.md](docs/account-workflow.md). L’accesso Lichess richiede il consenso nel browser. Il collegamento Chess.com usa il profilo pubblico, in attesa dell’approvazione OAuth del servizio.
 
-Le skill di progetto sono in `.agents/skills/` e provengono da [no-slop-ui](https://github.com/LeoStehlik/no-slop-ui) e [verification-before-completion](https://github.com/obra/superpowers/tree/main/skills/verification-before-completion). Leggere le istruzioni e gli eventuali script prima di eseguirli.
-
 - [x] Progetto React e TypeScript con Vite.
 - [x] Shell desktop Tauri 2 e logging Rust.
 - [x] Tokio e SQLx con SQLite, directory dati separata dall'installazione e migrazioni versionate.
