@@ -62,7 +62,7 @@ In modalità sviluppo il database è in `target/dev-data/chesslab.sqlite3`. Le b
 ## Funzionalità previste e stato
 
 1. **Account locali**: profili, password Argon2id, recupero tramite codice di backup, preferenze e statistiche per account.
-2. **Scacchiera e partite**: importazione PGN, cronologia e navigazione posizioni sono disponibili. Le variazioni create sulla scacchiera sono temporanee; salvataggio varianti e analisi restano da realizzare con Shakmaty.
+2. **Scacchiera e partite**: importazione PGN, cronologia, navigazione posizioni e varianti alternative persistenti con annotazioni sono disponibili.
 3. **Stockfish e motori UCI**: installazione/aggiornamento Stockfish, motori personalizzati e versioni, file NNUE con verifica d'integrità, configurazione Threads/Hash/MultiPV/profondità/tempo, estendibilità ad altri motori. Rispettare GPLv3 e obblighi di distribuzione.
 4. **Game Review**: analisi automatica configurabile, navigazione con frecce, grafico, varianti, badge, precisione stimata per colore, momenti chiave, errori, occasioni mancate e risposte insidiose. Le classificazioni sono euristiche ChessLab documentate; non equivalgono ai punteggi o alle categorie proprietarie Chess.com.
 5. **Lichess**: API ufficiali, OAuth2 con PKCE, importazione e sincronizzazione configurabile, filtri per data/modalità/colore/risultato, deduplicazione e analisi automatica delle nuove partite. Rispettare limiti API e User-Agent identificativo; vietato scraping.

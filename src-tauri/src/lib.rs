@@ -14,6 +14,7 @@ mod online;
 mod openings;
 mod review;
 mod statistics;
+mod variations;
 
 #[tauri::command]
 async fn database_status(pool: tauri::State<'_, SqlitePool>) -> Result<String, String> {
@@ -122,7 +123,10 @@ pub fn run() {
             backup::restore_pending,
             backup::stage_restore,
             backup::cancel_restore,
-            backup::export_review_pdf
+            backup::export_review_pdf,
+            variations::list_variations,
+            variations::save_variation,
+            variations::update_variation_annotation
         ])
         .run(tauri::generate_context!())
         .expect("failed to run ChessLab");
