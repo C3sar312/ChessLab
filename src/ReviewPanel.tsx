@@ -16,7 +16,7 @@ interface Resources {
 }
 interface Evaluation { cp: number | null; mate: number | null; depth: number; pv?: string[] }
 interface Point { ply: number; san: string | null; evaluation: Evaluation; loss: number | null; classification: string | null; bestLine: string[] }
-interface Review { gameId: number; depth: number; engine: string; points: Point[] }
+interface Review { gameId: number; depth: number; engine: string; points: Point[]; whiteAccuracy: number | null; blackAccuracy: number | null }
 interface Progress { gameId: number; done: number; total: number }
 interface AnalysisLine { evaluation: Evaluation; moves: string[] }
 
@@ -24,6 +24,7 @@ const labels: Record<string, [string, string]> = {
   best: ['Migliore', 'Best'], great: ['Ottima', 'Great'], excellent: ['Eccellente', 'Excellent'],
   good: ['Buona', 'Good'], inaccuracy: ['Imprecisione', 'Inaccuracy'],
   mistake: ['Errore', 'Mistake'], blunder: ['Blunder', 'Blunder'],
+  miss: ['Occasione mancata', 'Miss'], tricky: ['Mossa insidiosa', 'Tricky'],
   theory: ['Teoria', 'Theory'], brilliant: ['Brillante', 'Brilliant'], only: ['Unica', 'Only move'],
 }
 const explanations: Record<string, [string, string]> = {
@@ -34,6 +35,8 @@ const explanations: Record<string, [string, string]> = {
   inaccuracy: ['Il motore valuta meglio un’alternativa.', 'The engine prefers an alternative.'],
   mistake: ['La mossa comporta una perdita significativa.', 'The move causes a significant loss.'],
   blunder: ['La mossa comporta una perdita elevata.', 'The move causes a large loss.'],
+  miss: ['Il motore aveva una scelta nettamente superiore, ma la linea preferita non è stata giocata.', 'The engine found a clearly stronger unique option that was not played.'],
+  tricky: ['La mossa lascia all’avversario una sola risposta nettamente migliore.', 'The move leaves the opponent one clearly stronger reply.'],
   theory: ['Posizione presente nel repertorio di aperture Lichess.', 'Position found in the Lichess opening database.'],
   brilliant: ['Prima scelta con materiale offerto e valutazione favorevole secondo la soglia ChessLab.', 'First choice offering material with a favorable ChessLab evaluation.'],
   only: ['La prima variante supera la seconda di almeno 150 centipawn.', 'The first line exceeds the second by at least 150 centipawns.'],
@@ -217,10 +220,13 @@ export function ReviewPanel({ gameId, fen, ply, jump, tryAlternative, onReviewed
         list.scrollTop = Math.max(0, top - list.clientHeight / 2)
     }
   }, [ply, review])
-  const keyMoves = review?.points.filter(p => p.classification && ['brilliant','only','inaccuracy','mistake','blunder'].includes(p.classification)) ?? []
+  const keyMoves = review?.points.filter(p => p.classification && ['brilliant','only','tricky','inaccuracy','mistake','miss','blunder'].includes(p.classification)) ?? []
   const previousKey = keyMoves.findLast(p => p.ply < ply)
   const nextKey = keyMoves.find(p => p.ply > ply)
   const bestUci = ply > 0 ? review?.points[ply - 1]?.evaluation.pv?.[0] : undefined
+  const scoreLabel = (value: number | null | undefined) => value === null || value === undefined ? '—' : String(value.toFixed(1)) + '%'
+  const errorCount = review?.points.filter(p => ['inaccuracy','mistake','miss','blunder'].includes(p.classification ?? '')).length ?? 0
+  const standoutCount = review?.points.filter(p => ['brilliant','great','tricky','only'].includes(p.classification ?? '')).length ?? 0
   return <div className="review-panel">
     <div className="review-actions">
       <button className="quiet-button" disabled={running} onClick={() => setSettings(s => !s)}>{it ? 'Motore e risorse' : 'Engine and resources'}</button>
@@ -263,7 +269,12 @@ export function ReviewPanel({ gameId, fen, ply, jump, tryAlternative, onReviewed
     {error && <p className="form-message" role="alert">{error}</p>}
     {analysis?.fen === fen && analysis.lines.length > 0 && <div className="review-detail"><strong>{it ? 'Varianti del motore' : 'Engine lines'}</strong>
       {analysis.lines.map((line, i) => <p key={i}><b>{score(line.evaluation)}</b> {line.moves.join(' ')}</p>)}</div>}
-    {review && <><EvaluationChart review={review} ply={ply} jump={jump} it={it}/>
+    {review && <><div className="review-summary" aria-label={it ? 'Riepilogo della revisione' : 'Review summary'}>
+        <div className="review-score"><span>{it ? 'Precisione bianco' : 'White accuracy'}</span><strong>{scoreLabel(review.whiteAccuracy)}</strong></div>
+        <div className="review-score"><span>{it ? 'Precisione nero' : 'Black accuracy'}</span><strong>{scoreLabel(review.blackAccuracy)}</strong></div>
+        <div className="review-count"><span>{it ? 'Errori e occasioni' : 'Errors and misses'}</span><b>{errorCount}</b></div>
+        <div className="review-count"><span>{it ? 'Mosse brillanti e insidiose' : 'Brilliant and tricky moves'}</span><b>{standoutCount}</b></div>
+      </div><EvaluationChart review={review} ply={ply} jump={jump} it={it}/>
       <div className="review-navigation">
         <button className="quiet-button" disabled={ply === 0} onClick={() => jump(ply - 1)} aria-label={it ? 'Mossa precedente' : 'Previous move'}>◀</button>
         <button className="quiet-button" disabled={!previousKey} onClick={() => previousKey && jump(previousKey.ply)}>{it ? 'Chiave ‹' : '‹ Key'}</button>

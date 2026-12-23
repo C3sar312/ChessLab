@@ -2,7 +2,10 @@ use serde::Serialize;
 use sqlx::SqlitePool;
 use tauri::State;
 
-use crate::{accounts::ActiveProfile, review::Review};
+use crate::{
+    accounts::ActiveProfile,
+    review::{Review, estimated_accuracy},
+};
 
 #[derive(Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -25,10 +28,6 @@ pub struct GameStats {
     pub opening: Option<String>,
     pub white_stats: ColorStats,
     pub black_stats: ColorStats,
-}
-
-fn estimated_accuracy(loss: i32) -> f64 {
-    100.0 * (-f64::from(loss.max(0)) / 100.0).exp()
 }
 
 fn is_white_move(ply: usize, white_first: bool) -> bool {
@@ -85,7 +84,8 @@ pub async fn statistics(
 
 #[cfg(test)]
 mod tests {
-    use super::{estimated_accuracy, is_white_move};
+    use super::is_white_move;
+    use crate::review::estimated_accuracy;
 
     #[test]
     fn accuracy_decreases_with_loss() {

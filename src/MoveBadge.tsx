@@ -6,6 +6,8 @@ const marks = {
   good: ['✓', 'Buona', 'Good'],
   theory: ['▤', 'Teoria', 'Theory'],
   only: ['!', 'Unica', 'Only move'],
+  tricky: ['!?', 'Mossa insidiosa', 'Tricky'],
+  miss: ['?!', 'Occasione mancata', 'Miss'],
   inaccuracy: ['?!', 'Imprecisione', 'Inaccuracy'],
   mistake: ['?', 'Errore', 'Mistake'],
   blunder: ['??', 'Blunder', 'Blunder'],

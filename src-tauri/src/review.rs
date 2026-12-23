@@ -42,6 +42,10 @@ pub struct Review {
     pub depth: u32,
     pub engine: String,
     pub points: Vec<ReviewPoint>,
+    #[serde(default)]
+    pub white_accuracy: Option<f64>,
+    #[serde(default)]
+    pub black_accuracy: Option<f64>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -124,6 +128,7 @@ fn classify(
     after: &EngineLine,
     white: bool,
     best: bool,
+    second: Option<&EngineLine>,
 ) -> (Option<i32>, Option<String>) {
     if best {
         return (Some(0), Some("best".into()));
@@ -137,10 +142,31 @@ fn classify(
         11..=25 => "excellent",
         26..=50 => "good",
         51..=100 => "inaccuracy",
+        101..=200 if unique_best(before, second, white) => "miss",
         101..=200 => "mistake",
+        _ if unique_best(before, second, white) => "miss",
         _ => "blunder",
     };
     (Some(loss), Some(label.into()))
+}
+
+pub fn estimated_accuracy(loss: i32) -> f64 {
+    100.0 * (-f64::from(loss.max(0)) / 100.0).exp()
+}
+
+fn player_accuracy(points: &[ReviewPoint], white_first: bool, white: bool) -> Option<f64> {
+    let mut total = 0.0;
+    let mut scored = 0usize;
+    for point in points
+        .iter()
+        .filter(|point| point.ply > 0 && ((point.ply % 2 == 1) == white_first) == white)
+    {
+        if let Some(loss) = point.loss {
+            total += estimated_accuracy(loss);
+            scored += 1;
+        }
+    }
+    (scored > 0).then(|| total / scored as f64)
 }
 
 fn piece_value(role: Role) -> i32 {
@@ -466,7 +492,8 @@ pub async fn run_review(
             let played = &moves[ply - 1].0;
             let best = san_to_uci(previous_fen, played).as_ref() == previous.pv.first();
             let white = previous_fen.split_whitespace().nth(1) == Some("w");
-            let (loss, mut class) = classify(previous, &evaluation, white, best);
+            let (loss, mut class) =
+                classify(previous, &evaluation, white, best, previous_second.as_ref());
             if standard && book.contains(fen) {
                 class = Some("theory".into());
             } else if best
@@ -478,6 +505,8 @@ pub async fn run_review(
                 class = Some("brilliant".into());
             } else if best && unique_best(previous, previous_second.as_ref(), white) {
                 class = Some("only".into());
+            } else if best && unique_best(&evaluation, next_second.as_ref(), !white) {
+                class = Some("tricky".into());
             }
             (
                 Some(played.clone()),
@@ -523,10 +552,13 @@ pub async fn run_review(
     if *rx.borrow() {
         return Err("Analisi annullata.".into());
     }
+    let white_first = initial.split_whitespace().nth(1) == Some("w");
     let review = Review {
         game_id,
         depth,
         engine: engine.name.clone(),
+        white_accuracy: player_accuracy(&points, white_first, true),
+        black_accuracy: player_accuracy(&points, white_first, false),
         points,
     };
     let json = serde_json::to_string(&review).map_err(|e| e.to_string())?;
@@ -569,10 +601,80 @@ mod tests {
             pv: vec![],
         };
         assert_eq!(
-            classify(&a, &b, true, false),
+            classify(&a, &b, true, false, None),
             (Some(150), Some("mistake".into()))
         );
-        assert_eq!(classify(&a, &b, false, false).0, Some(0));
+        assert_eq!(classify(&a, &b, false, false, None).0, Some(0));
+    }
+
+    #[test]
+    fn recognizes_a_missed_unique_winning_move() {
+        let best = EngineLine {
+            cp: Some(350),
+            mate: None,
+            depth: 14,
+            pv: vec![],
+        };
+        let second = EngineLine {
+            cp: Some(100),
+            mate: None,
+            depth: 14,
+            pv: vec![],
+        };
+        let played = EngineLine {
+            cp: Some(-25),
+            mate: None,
+            depth: 14,
+            pv: vec![],
+        };
+        assert_eq!(
+            classify(&best, &played, true, false, Some(&second)),
+            (Some(375), Some("miss".into()))
+        );
+        assert_eq!(estimated_accuracy(0), 100.0);
+        assert!(estimated_accuracy(100) < 40.0);
+    }
+
+    #[test]
+    fn accuracy_uses_the_actual_starting_side_to_move() {
+        let points = vec![
+            ReviewPoint {
+                ply: 1,
+                san: Some("e4".into()),
+                evaluation: EngineLine {
+                    cp: Some(0),
+                    mate: None,
+                    depth: 12,
+                    pv: vec![],
+                },
+                loss: Some(0),
+                classification: Some("best".into()),
+                best_line: vec![],
+            },
+            ReviewPoint {
+                ply: 2,
+                san: Some("e5".into()),
+                evaluation: EngineLine {
+                    cp: Some(0),
+                    mate: None,
+                    depth: 12,
+                    pv: vec![],
+                },
+                loss: Some(100),
+                classification: Some("blunder".into()),
+                best_line: vec![],
+            },
+        ];
+        assert_eq!(player_accuracy(&points, true, true), Some(100.0));
+        assert_eq!(
+            player_accuracy(&points, true, false),
+            Some(estimated_accuracy(100))
+        );
+        assert_eq!(
+            player_accuracy(&points, false, true),
+            Some(estimated_accuracy(100))
+        );
+        assert_eq!(player_accuracy(&points, false, false), Some(100.0));
     }
     #[test]
     fn converts_variations_to_san() {

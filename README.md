@@ -31,8 +31,11 @@ Le skill di progetto sono in `.agents/skills/` e provengono da [no-slop-ui](http
 - [x] Navigazione della cronologia, mosse legali sulla scacchiera, promozione e variazioni locali temporanee.
 - [x] Importazione incollando direttamente il testo PGN (anche piu partite) o leggendo gli appunti tramite il pulsante dedicato.
 - [x] Temi Obsidian, Snow, Midnight e Liquid Glass con scelta persistente e layout adattivo per finestre piccole e grandi.
-- [x] Verificati `npm.cmd run build`, `cargo check`, avvio desktop e applicazione migrazioni SQLite.
+- [x] Game Review con navigazione per tasti, badge sulla scacchiera, precisione stimata per colore, momenti chiave, occasioni mancate e mosse insidiose.
+- [x] Verificati lint e build frontend, formattazione Rust e test Rust disponibili.
 - [ ] Verifica manuale del flusso di incolla/import nella finestra desktop.
+
+La mappa delle funzioni Chess.com confronta i flussi documentati con quelli disponibili in ChessLab e indica le fasi successive: [docs/chess-com-features.md](docs/chess-com-features.md).
 
 In modalità sviluppo il database è in `target/dev-data/chesslab.sqlite3`. Le build di produzione usano la directory dati Tauri dell’utente.
 
@@ -41,7 +44,7 @@ In modalità sviluppo il database è in `target/dev-data/chesslab.sqlite3`. Le b
 1. **Account locali**: profili, password Argon2id, recupero tramite codice di backup, preferenze e statistiche per account.
 2. **Scacchiera e partite**: importazione PGN, cronologia e navigazione posizioni sono disponibili. Le variazioni create sulla scacchiera sono temporanee; salvataggio varianti e analisi restano da realizzare con Shakmaty.
 3. **Stockfish e motori UCI**: installazione/aggiornamento Stockfish, motori personalizzati e versioni, file NNUE con verifica d'integrità, configurazione Threads/Hash/MultiPV/profondità/tempo, estendibilità ad altri motori. Rispettare GPLv3 e obblighi di distribuzione.
-4. **Game Review**: analisi automatica configurabile; classificazioni Brillante, Ottima, Migliore, Eccellente, Buona, Teoria, Unica, Imprecisione, Errore e Blunder; valutazioni prima/dopo, centipawn loss, varianti migliori, spiegazioni IT/EN, errori e occasioni mancate. Documentare i criteri senza dichiarare equivalenza esatta con Chess.com.
+4. **Game Review**: analisi automatica configurabile, navigazione con frecce, grafico, varianti, badge, precisione stimata per colore, momenti chiave, errori, occasioni mancate e risposte insidiose. Le classificazioni sono euristiche ChessLab documentate; non equivalgono ai punteggi o alle categorie proprietarie Chess.com.
 5. **Lichess**: API ufficiali, OAuth2 con PKCE, importazione e sincronizzazione configurabile, filtri per data/modalità/colore/risultato, deduplicazione e analisi automatica delle nuove partite. Rispettare limiti API e User-Agent identificativo; vietato scraping.
 6. **Statistiche**: precisione media, errori/blunder, colore, apertura, periodi giornalieri/mensili/annuali, grafici di valutazione ECharts, confronti e filtri interattivi.
 7. **Resource Manager**: rilevamento CPU/core/thread/RAM, gestione automatica di thread Stockfish, Hash, concorrenza e priorità, riduzione delle risorse in background, sospensione nuovi lavori sotto pressione critica. I lavori salvati ripartono dalla posizione: non promettere la ripresa esatta della ricerca interrotta.

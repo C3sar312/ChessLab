@@ -49,6 +49,14 @@ almeno due pedoni netti in materiale a una cattura legale e conserva una
 valutazione di almeno -50 centipawn per chi gioca. Queste categorie restano
 euristiche e dipendono dalla profondità del motore.
 
+La precisione stimata per ciascun colore è la media delle sole mosse con una
+perdita confrontabile: `100 * exp(-perdita_cp / 100)`. Occasione mancata usa
+una perdita superiore a 100 cp quando la prima linea precede la seconda di
+almeno 150 cp. Mossa insidiosa indica una mossa migliore del giocatore dopo
+la quale l'avversario ha una sola linea che precede la seconda di almeno 150
+cp. Queste etichette sono euristiche ChessLab, influenzate dalla profondità
+MultiPV e dal motore; non dichiarano equivalenza con Chess.com.
+
 Durante una revisione vengono salvati punti di ripresa ogni otto semimosse.
 Una ricerca UCI interrotta riparte dalla posizione salvata. Quando la finestra
 perde il focus, il motore viene riavviato con priorità ridotta e limiti di
@@ -57,9 +65,9 @@ critica della memoria il lavoro viene sospeso e può essere riavviato.
 
 ## Statistiche
 
-La precisione stimata per una mossa confrontabile è
-`100 * exp(-perdita_cp / 100)`. La media pesa ogni mossa allo stesso modo.
-È una misura locale orientativa. Le mosse senza perdita confrontabile sono
-escluse dalla media. Le statistiche per colore riguardano il colore della
-mossa. Le aperture assenti nel PGN rimangono sconosciute. Le partite già
-importate prima della migrazione possono non avere un'apertura registrata.
+Le statistiche di precisione delle partite usano la stessa formula: la media
+pesa ogni mossa allo stesso modo. È una misura locale orientativa. Le mosse
+senza perdita confrontabile sono escluse dalla media. Le statistiche per
+colore riguardano il colore della mossa. Le aperture assenti nel PGN rimangono
+sconosciute. Le partite già importate prima della migrazione possono non avere
+un'apertura registrata.

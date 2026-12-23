@@ -153,6 +153,11 @@ textarea { width:100%;min-height:130px;resize:vertical;font-family:Consolas,mono
 .analysis-tabs button.active { border-color:var(--accent);color:var(--ink) }
 .review-panel { min-height:0;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px }
 .review-navigation { display:flex;gap:5px;flex-wrap:wrap }
+.review-summary { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px }
+.review-score,.review-count { min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--raised) }
+.review-score span,.review-count span { color:var(--muted);font-size:11px;line-height:1.3 }
+.review-score strong,.review-count b { font-size:17px }
+.review-score strong { color:var(--accent) }
 .review-navigation button { flex:1;padding:5px 8px;white-space:nowrap }
 .review-move-list { max-height:150px;min-height:70px;overflow:auto;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px }
 .review-move-list button { display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;background:var(--raised);border:1px solid transparent;border-radius:4px;padding:4px 6px;min-width:0 }
