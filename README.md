@@ -16,9 +16,7 @@
 
 > **Download rapido:** la release **ChessLab 0.1.0** è disponibile nella sezione [Releases](https://github.com/C3sar312/ChessLab/releases/latest) su GitHub (creata manualmente; il workflow `.github/workflows/windows.yml` verifica il codice e genera l'artefatto NSIS senza pubblicare automaticamente una release).
 
-<!-- Sostituisci questa riga con uno screenshot della scacchiera/Game Review:
 ![ChessLab Preview](docs/images/preview.png)
--->
 
 ---
 
