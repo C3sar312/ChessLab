@@ -1,0 +1,64 @@
+# ChessLab
+
+Applicazione desktop scacchistica per Windows x64, con interfaccia italiana e inglese. Tauri 2 ospita l’interfaccia React e il backend Rust con SQLite.
+
+## Avvio e distribuzione Windows
+
+Per lo sviluppo eseguire `npm.cmd ci` e `npm.cmd run tauri dev`. Per una build ottimizzata eseguire `npm.cmd run tauri build`. L’eseguibile è in `src-tauri/target/release/chesslab.exe` e gli installer vengono creati sotto `src-tauri/target/release/bundle/`. I file frontend compilati finiscono in `target/frontend-dist`.
+
+La build Windows usa il sottosistema grafico anche in debug. Le build ottimizzate conservano i dati in AppData. Al primo avvio diretto da `src-tauri/target/release`, se il database di produzione non esiste, viene copiata e verificata una fotografia del database di sviluppo in `target/dev-data`. Il database originale rimane intatto. Per trasferire dati tra computer usare backup e ripristino nelle impostazioni.
+
+Il workflow `.github/workflows/windows.yml` verifica il codice e produce un installer NSIS come artefatto di GitHub Actions. Il workflow non pubblica release. Prima della distribuzione pubblica verificare le licenze delle dipendenze, preparare gli avvisi e il codice sorgente richiesti dalla GPL e valutare la firma del programma. I motori Stockfish sono scaricati su richiesta dalle release ufficiali con verifica SHA-256.
+
+## Scacchiera e revisione
+
+Selezionare un pezzo e premere una casella evidenziata oppure trascinarlo. Le frecce sinistra e destra navigano la cronologia, Home ed End raggiungono gli estremi. Le mosse già analizzate mostrano il badge della classificazione in alto a destra sulla casella di arrivo. Game Review offre anche navigazione per mosse chiave e la possibilità di provare la prima scelta del motore. Le classificazioni sono quelle documentate da ChessLab in `docs/` e possono differire da Chess.com.
+
+In Impostazioni → Aspetto si scelgono tema, pezzi, animazioni e suono. In Game Review → Motore e risorse si possono cercare le versioni Stockfish per Windows con checksum disponibile e registrare altri eseguibili UCI locali.
+
+## Stato della prima fase
+
+Il flusso account, le viste desktop e le impostazioni sono descritti in [docs/account-workflow.md](docs/account-workflow.md). L’accesso Lichess richiede il consenso nel browser. Il collegamento Chess.com usa il profilo pubblico, in attesa dell’approvazione OAuth del servizio.
+
+Le skill di progetto sono in `.agents/skills/` e provengono da [no-slop-ui](https://github.com/LeoStehlik/no-slop-ui) e [verification-before-completion](https://github.com/obra/superpowers/tree/main/skills/verification-before-completion). Leggere le istruzioni e gli eventuali script prima di eseguirli.
+
+- [x] Progetto React e TypeScript con Vite.
+- [x] Shell desktop Tauri 2 e logging Rust.
+- [x] Tokio e SQLx con SQLite, directory dati separata dall'installazione e migrazioni versionate.
+- [x] Interfaccia bilingue con scacchiera, libreria e pannello di analisi.
+- [x] Importazione PGN standard con verifica legale SAN, FEN iniziale, metadati e posizioni dopo ogni mossa.
+- [x] Deduplicazione SHA-256 e salvataggio transazionale di partite e mosse in SQLite.
+- [x] Navigazione della cronologia, mosse legali sulla scacchiera, promozione e variazioni locali temporanee.
+- [x] Importazione incollando direttamente il testo PGN (anche piu partite) o leggendo gli appunti tramite il pulsante dedicato.
+- [x] Temi Obsidian, Snow, Midnight e Liquid Glass con scelta persistente e layout adattivo per finestre piccole e grandi.
+- [x] Verificati `npm.cmd run build`, `cargo check`, avvio desktop e applicazione migrazioni SQLite.
+- [ ] Verifica manuale del flusso di incolla/import nella finestra desktop.
+
+In modalità sviluppo il database è in `target/dev-data/chesslab.sqlite3`. Le build di produzione usano la directory dati Tauri dell’utente.
+
+## Funzionalità previste e stato
+
+1. **Account locali**: profili, password Argon2id, recupero tramite codice di backup, preferenze e statistiche per account.
+2. **Scacchiera e partite**: importazione PGN, cronologia e navigazione posizioni sono disponibili. Le variazioni create sulla scacchiera sono temporanee; salvataggio varianti e analisi restano da realizzare con Shakmaty.
+3. **Stockfish e motori UCI**: installazione/aggiornamento Stockfish, motori personalizzati e versioni, file NNUE con verifica d'integrità, configurazione Threads/Hash/MultiPV/profondità/tempo, estendibilità ad altri motori. Rispettare GPLv3 e obblighi di distribuzione.
+4. **Game Review**: analisi automatica configurabile; classificazioni Brillante, Ottima, Migliore, Eccellente, Buona, Teoria, Unica, Imprecisione, Errore e Blunder; valutazioni prima/dopo, centipawn loss, varianti migliori, spiegazioni IT/EN, errori e occasioni mancate. Documentare i criteri senza dichiarare equivalenza esatta con Chess.com.
+5. **Lichess**: API ufficiali, OAuth2 con PKCE, importazione e sincronizzazione configurabile, filtri per data/modalità/colore/risultato, deduplicazione e analisi automatica delle nuove partite. Rispettare limiti API e User-Agent identificativo; vietato scraping.
+6. **Statistiche**: precisione media, errori/blunder, colore, apertura, periodi giornalieri/mensili/annuali, grafici di valutazione ECharts, confronti e filtri interattivi.
+7. **Resource Manager**: rilevamento CPU/core/thread/RAM, gestione automatica di thread Stockfish, Hash, concorrenza e priorità, riduzione delle risorse in background, sospensione nuovi lavori sotto pressione critica. I lavori salvati ripartono dalla posizione: non promettere la ripresa esatta della ricerca interrotta.
+8. **Temi e interfaccia**: i temi Obsidian, Snow, Midnight e Liquid Glass e il layout adattivo sono disponibili; personalizzazione dettagliata di colori, animazioni, scacchiera e pezzi, grafico e dashboard restano da realizzare. Italiano e inglese.
+9. **Dati e report**: SQLite/SQLx con migrazioni, partite e analisi persistenti, backup/ripristino ed esportazione PDF. Dati utente fuori dalla cartella d'installazione.
+
+## Architettura prevista
+
+- `src-tauri/src/`: `commands`, `chess`, `engine`, `lichess`, `database`, `analysis`, `statistics`, `backup`, `accounts`, `settings`.
+- `src/`: `components`, `pages`, `chessboard`, `charts`, `themes`, `localization`, `hooks`, `styles`.
+- `src-tauri/migrations/`: migrazioni SQLite SQLx.
+- `public/`: risorse statiche; `tests/`: test delle funzioni importanti.
+
+## Sviluppo
+
+Prerequisiti Windows Tauri: Rust stable `x86_64-pc-windows-msvc`, Visual Studio C++ Build Tools, Node.js e WebView2. Comandi frontend: `npm.cmd run dev`, `npm.cmd run build`; desktop: `npm.cmd run tauri dev`.
+
+## Licenze
+
+Il motore Stockfish è GPLv3 e la sua distribuzione dovrà includere gli avvisi, il codice sorgente corrispondente e gli altri materiali richiesti dalla licenza. Le dipendenze Rust `shakmaty` e `pgn-reader` sono anch'esse GPL-3.0-or-later: verificare la compatibilità e predisporre gli obblighi di distribuzione dell'intera applicazione prima di pubblicare binari.
