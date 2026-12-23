@@ -12,6 +12,7 @@ dist
 dist-ssr
 src-tauri/target
 /target/
+/release/
 /.agents/
 /examples/
 /src/assets/react.svg

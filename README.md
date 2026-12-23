@@ -58,8 +58,10 @@ In modalità sviluppo il database è in `target/dev-data/chesslab.sqlite3`. Le b
 
 ## Sviluppo
 
-Prerequisiti Windows Tauri: Rust stable `x86_64-pc-windows-msvc`, Visual Studio C++ Build Tools, Node.js e WebView2. Comandi frontend: `npm.cmd run dev`, `npm.cmd run build`; desktop: `npm.cmd run tauri dev`.
+Prerequisiti Windows Tauri: Rust stable `x86_64-pc-windows-msvc`, Visual Studio C++ Build Tools, Node.js e WebView2. Comandi frontend: `npm.cmd run dev`, `npm.cmd run build`; desktop: `npm.cmd run tauri dev`. Per creare portable e installer release con i percorsi locali rimappati usare `npm.cmd run build:windows`.
 
-## Licenze
+## Licenza e componenti di terze parti
 
-Il motore Stockfish è GPLv3 e la sua distribuzione dovrà includere gli avvisi, il codice sorgente corrispondente e gli altri materiali richiesti dalla licenza. Le dipendenze Rust `shakmaty` e `pgn-reader` sono anch'esse GPL-3.0-or-later: verificare la compatibilità e predisporre gli obblighi di distribuzione dell'intera applicazione prima di pubblicare binari.
+ChessLab è distribuita secondo GPL-3.0-or-later; il testo completo è in [LICENSE](LICENSE). Gli avvisi dei componenti terzi, la provenienza dei dati di apertura e le istruzioni per ricostruire i binari sono in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Le release pubblicano gli installer insieme al codice sorgente corrispondente nel tag GitHub.
+
+Stockfish non è incluso nell'installer: l'app lo scarica su richiesta dalle release ufficiali verificando SHA-256. Stockfish resta GPLv3 e conserva i propri avvisi e obblighi; il relativo sorgente è disponibile dal progetto ufficiale indicato nell'app.

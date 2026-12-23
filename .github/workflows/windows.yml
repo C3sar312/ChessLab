@@ -31,7 +31,7 @@ jobs:
       - name: Test Rust
         run: cargo test --locked --lib --manifest-path src-tauri/Cargo.toml
       - name: Build Windows installer
-        run: npm run tauri -- build --bundles nsis
+        run: npm run build:windows
       - uses: actions/upload-artifact@v4
         with:
           name: ChessLab-Windows-x64
