@@ -1,3 +1,33 @@
+<div align="center">
+
+# ChessLab
+
+**Analisi scacchistica desktop nativa per Windows x64 con motore Stockfish locale.**
+
+[![Latest Release](https://img.shields.io/github/v/release/C3sar312/ChessLab?label=Release&color=blue)](https://github.com/C3sar312/ChessLab/releases/latest)
+[![Windows CI](https://github.com/C3sar312/ChessLab/actions/workflows/windows.yml/badge.svg)](https://github.com/C3sar312/ChessLab/actions/workflows/windows.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6?logo=windows&logoColor=white)
+![Stack](https://img.shields.io/badge/Stack-Tauri%202%20%7C%20React%20%7C%20Rust-orange)
+
+[📥 **Scarica l'ultima release**](https://github.com/C3sar312/ChessLab/releases/latest) · [📖 Documentazione](docs/) · [🐛 Segnala un bug](https://github.com/C3sar312/ChessLab/issues)
+
+</div>
+
+> **Download rapido:** la release **ChessLab 0.1.0** è disponibile nella sezione [Releases](https://github.com/C3sar312/ChessLab/releases/latest) su GitHub (creata manualmente; il workflow `.github/workflows/windows.yml` verifica il codice e genera l'artefatto NSIS senza pubblicare automaticamente una release).
+
+<!-- Sostituisci questa riga con uno screenshot della scacchiera/Game Review:
+![ChessLab Preview](docs/images/preview.png)
+-->
+
+---
+
+### Perché ChessLab?
+- **Motore locale con verifica SHA-256:** scarica e gestisci Stockfish direttamente dalle release ufficiali o aggiungi altri motori UCI.
+- **Game Review trasparente:** navigazione per mosse chiave, badge sulla scacchiera e precisioni basate su euristiche documentate.
+- **Dati sempre tuoi:** salvataggio locale in SQLite (separato dalla cartella di installazione), importazione PGN e backup/ripristino.
+- **Interfaccia bilingue e moderna:** italiano/inglese, 4 temi inclusi (*Obsidian, Snow, Midnight, Liquid Glass*) e layout adattivo.
+
 > **Download rapido:** la release **ChessLab 0.1.0** è disponibile nella sezione **Releases** su GitHub (creata manualmente; il workflow `.github/workflows/windows.yml` genera l'artefatto NSIS senza pubblicare automaticamente una release).
 
 # ChessLab
