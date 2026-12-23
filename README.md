@@ -14,6 +14,8 @@
 
 ![ChessLab Preview](docs/images/preview.png)
 
+</div>
+
 ---
 
 ### Perché ChessLab?
@@ -21,10 +23,6 @@
 - **Game Review trasparente:** navigazione per mosse chiave, badge sulla scacchiera e precisioni basate su euristiche documentate.
 - **Dati sempre tuoi:** salvataggio locale in SQLite (separato dalla cartella di installazione), importazione PGN e backup/ripristino.
 - **Interfaccia bilingue e moderna:** italiano/inglese, 4 temi inclusi (*Obsidian, Snow, Midnight, Liquid Glass*) e layout adattivo.
-
-# ChessLab
-
-Applicazione desktop scacchistica per Windows x64, con interfaccia italiana e inglese. Tauri 2 ospita l’interfaccia React e il backend Rust con SQLite.
 
 ## Avvio e distribuzione Windows
 
