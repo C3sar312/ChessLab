@@ -38,3 +38,5 @@ src-tauri/gen/schemas
 *.njsproj
 *.sln
 *.sw?
+
+AGENTS.md
