@@ -10,7 +10,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6?logo=windows&logoColor=white)
 ![Stack](https://img.shields.io/badge/Stack-Tauri%202%20%7C%20React%20%7C%20Rust-orange)
 
-[📥 **Scarica l'ultima release**](https://github.com/C3sar312/ChessLab/releases/latest) · [📖 Documentazione](docs/) · [🐛 Segnala un bug](https://github.com/C3sar312/ChessLab/issues)
+[📥 **Scarica l'ultima release**](https://github.com/C3sar312/ChessLab/releases/latest) · [📖 Documentazione](docs/) · [🐛 Segnala un bug](https://github.com/C3sar312/ChessLab/issues) · [🇬🇧 Read in English](README.en.md)
 
 ![ChessLab Preview](docs/images/preview.png)
 
