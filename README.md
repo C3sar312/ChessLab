@@ -36,7 +36,7 @@ Il workflow `.github/workflows/windows.yml` verifica il codice e produce un inst
 
 Selezionare un pezzo e premere una casella evidenziata oppure trascinarlo. Le frecce sinistra e destra navigano la cronologia, Home ed End raggiungono gli estremi. Le mosse già analizzate mostrano il badge della classificazione in alto a destra sulla casella di arrivo. Game Review offre anche navigazione per mosse chiave e la possibilità di provare la prima scelta del motore. Le classificazioni sono quelle documentate da ChessLab in `docs/` e possono differire da Chess.com.
 
-In Impostazioni → Aspetto si scelgono tema, pezzi, animazioni e suono. In Game Review → Motore e risorse si possono cercare le versioni Stockfish per Windows con checksum disponibile e registrare altri eseguibili UCI locali.
+In Impostazioni → Aspetto si scelgono tema, pezzi, animazioni e suono. In Game Review → Motore e risorse si possono cercare le versioni Stockfish per Windows con checksum disponibile e registrare altri eseguibili UCI locali. Le reti NNUE incluse nella versione scelta vengono installate e verificate automaticamente; se ce ne sono più d'una, la più grande viene selezionata e puoi passare a una rete più piccola. La dimensione di ogni rete è mostrata in MiB.
 
 ## Stato della prima fase
 

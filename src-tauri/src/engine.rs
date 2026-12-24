@@ -108,6 +108,84 @@ pub async fn engine_config(pool: State<'_, SqlitePool>) -> Result<Option<EngineC
     config(pool.inner()).await
 }
 
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct NnueFile {
+    pub path: String,
+    pub name: String,
+    pub size_bytes: u64,
+    pub sha256: String,
+}
+
+#[tauri::command]
+pub async fn installed_nnue(pool: State<'_, SqlitePool>) -> Result<Vec<NnueFile>, String> {
+    let Some(config) = config(pool.inner()).await? else {
+        return Ok(Vec::new());
+    };
+    let root = PathBuf::from(config.path)
+        .parent()
+        .ok_or("Cartella del motore non disponibile.")?
+        .to_path_buf();
+    tokio::task::spawn_blocking(move || scan_nnue_files(root))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+fn scan_nnue_files(root: PathBuf) -> Result<Vec<NnueFile>, String> {
+    if !root.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut pending = vec![(root, 0u8)];
+    let mut files = Vec::new();
+    let mut visited = 0usize;
+    while let Some((directory, depth)) = pending.pop() {
+        for entry in fs::read_dir(directory).map_err(|error| error.to_string())? {
+            visited += 1;
+            if visited > 1024 {
+                return Err("La cartella del motore contiene troppi file da esaminare.".into());
+            }
+            let entry = entry.map_err(|error| error.to_string())?;
+            let file_type = entry.file_type().map_err(|error| error.to_string())?;
+            if file_type.is_symlink() {
+                continue;
+            }
+            let path = entry.path();
+            if file_type.is_dir() && depth < 3 {
+                pending.push((path, depth + 1));
+                continue;
+            }
+            if !file_type.is_file()
+                || !path
+                    .extension()
+                    .is_some_and(|extension| extension.eq_ignore_ascii_case("nnue"))
+            {
+                continue;
+            }
+            let (size_bytes, sha256) = hash_nnue_file(&path)?;
+            let name = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .ok_or("Nome file NNUE non valido.")?
+                .to_owned();
+            files.push(NnueFile {
+                path: path.to_string_lossy().into_owned(),
+                name,
+                size_bytes,
+                sha256,
+            });
+            if files.len() > 32 {
+                return Err("Sono presenti troppe reti NNUE nella cartella del motore.".into());
+            }
+        }
+    }
+    files.sort_by(|left, right| {
+        right
+            .size_bytes
+            .cmp(&left.size_bytes)
+            .then_with(|| left.name.cmp(&right.name))
+    });
+    Ok(files)
+}
 #[derive(Serialize, sqlx::FromRow)]
 #[serde(rename_all = "camelCase")]
 pub struct EngineEntry {
@@ -153,41 +231,62 @@ async fn save_config(
     })
 }
 
-async fn hash_nnue(path: String) -> Result<String, String> {
-    tokio::task::spawn_blocking(move || {
-        let path = PathBuf::from(path);
-        if !path.is_absolute()
-            || !path
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("nnue"))
-        {
-            return Err("Seleziona un file NNUE con percorso assoluto.".into());
+fn hash_nnue_file(path: &Path) -> Result<(u64, String), String> {
+    if !path.is_absolute()
+        || !path
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("nnue"))
+    {
+        return Err("Seleziona un file NNUE con percorso assoluto.".into());
+    }
+    let metadata = fs::symlink_metadata(path).map_err(|error| error.to_string())?;
+    if !metadata.file_type().is_file() || metadata.file_type().is_symlink() {
+        return Err("Il percorso NNUE deve indicare un file regolare.".into());
+    }
+    let size = metadata.len();
+    if size == 0 || size > 1024 * 1024 * 1024 {
+        return Err("Dimensione NNUE non valida.".into());
+    }
+    let mut file = fs::File::open(path).map_err(|error| error.to_string())?;
+    let mut digest = Sha256::new();
+    let mut buffer = [0u8; 65536];
+    loop {
+        let count = file.read(&mut buffer).map_err(|error| error.to_string())?;
+        if count == 0 {
+            break;
         }
-        let mut file = fs::File::open(&path).map_err(|e| e.to_string())?;
-        let size = file.metadata().map_err(|e| e.to_string())?.len();
-        if size == 0 || size > 1024 * 1024 * 1024 {
-            return Err("Dimensione NNUE non valida.".into());
-        }
-        let mut digest = Sha256::new();
-        let mut buffer = [0u8; 65536];
-        loop {
-            let count = file.read(&mut buffer).map_err(|e| e.to_string())?;
-            if count == 0 {
-                break;
-            }
-            digest.update(&buffer[..count]);
-        }
-        Ok(format!("{:x}", digest.finalize()))
-    })
-    .await
-    .map_err(|e| e.to_string())?
+        digest.update(&buffer[..count]);
+    }
+    Ok((size, format!("{:x}", digest.finalize())))
 }
 
+async fn hash_nnue(path: String) -> Result<String, String> {
+    tokio::task::spawn_blocking(move || hash_nnue_file(Path::new(&path)).map(|(_, hash)| hash))
+        .await
+        .map_err(|error| error.to_string())?
+}
 #[tauri::command]
 pub async fn inspect_nnue(path: String) -> Result<String, String> {
     hash_nnue(path).await
 }
 
+async fn persist_nnue(pool: &SqlitePool, config: &EngineConfig) -> Result<(), String> {
+    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    sqlx::query("UPDATE engine_registry SET nnue_path = ?, nnue_sha256 = ? WHERE path = ?")
+        .bind(&config.nnue_path)
+        .bind(&config.nnue_sha256)
+        .bind(&config.path)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| error.to_string())?;
+    sqlx::query("UPDATE engine_config SET nnue_path = ?, nnue_sha256 = ? WHERE singleton = 1")
+        .bind(&config.nnue_path)
+        .bind(&config.nnue_sha256)
+        .execute(&mut *tx)
+        .await
+        .map_err(|error| error.to_string())?;
+    tx.commit().await.map_err(|error| error.to_string())
+}
 #[tauri::command]
 pub async fn set_nnue(
     pool: State<'_, SqlitePool>,
@@ -207,26 +306,19 @@ pub async fn set_nnue(
     config.nnue_path = Some(path.clone());
     config.nnue_sha256 = Some(expected.clone());
     let _engine = UciEngine::from_config(&config, 1, 16, 1, false).await?;
-    sqlx::query("UPDATE engine_config SET nnue_path = ?, nnue_sha256 = ? WHERE singleton = 1")
-        .bind(path)
-        .bind(expected)
-        .execute(pool.inner())
-        .await
-        .map_err(|e| e.to_string())?;
+    persist_nnue(pool.inner(), &config).await?;
     Ok(config)
 }
 
 #[tauri::command]
 pub async fn clear_nnue(pool: State<'_, SqlitePool>) -> Result<EngineConfig, String> {
-    sqlx::query(
-        "UPDATE engine_config SET nnue_path = NULL, nnue_sha256 = NULL WHERE singleton = 1",
-    )
-    .execute(pool.inner())
-    .await
-    .map_err(|e| e.to_string())?;
-    config(pool.inner())
+    let mut current = config(pool.inner())
         .await?
-        .ok_or_else(|| "Nessun motore configurato.".into())
+        .ok_or_else(|| "Nessun motore configurato.".to_string())?;
+    current.nnue_path = None;
+    current.nnue_sha256 = None;
+    persist_nnue(pool.inner(), &current).await?;
+    Ok(current)
 }
 
 pub struct UciEngine {
@@ -631,13 +723,33 @@ pub async fn install_stockfish(
         .await
         .map_err(|e| e.to_string())??;
     let engine = UciEngine::start(&path, 1, 16, 1, false).await?;
-    save_config(
+    let mut installed = save_config(
         pool.inner(),
         &path,
         engine.name.clone(),
         Some(&release.tag_name),
     )
-    .await
+    .await?;
+    let network_root = path
+        .parent()
+        .ok_or("Cartella del motore non disponibile.")?
+        .to_path_buf();
+    let networks = tokio::task::spawn_blocking(move || scan_nnue_files(network_root))
+        .await
+        .map_err(|error| error.to_string())??;
+    if let Some(network) = networks
+        .into_iter()
+        .max_by_key(|network| network.size_bytes)
+    {
+        installed.nnue_path = Some(network.path);
+        installed.nnue_sha256 = Some(network.sha256);
+        let _verified_engine = UciEngine::from_config(&installed, 1, 16, 1, false).await?;
+    } else {
+        installed.nnue_path = None;
+        installed.nnue_sha256 = None;
+    }
+    persist_nnue(pool.inner(), &installed).await?;
+    Ok(installed)
 }
 
 fn extract_engine(bytes: &[u8], destination: &Path) -> Result<PathBuf, String> {
@@ -688,7 +800,41 @@ fn extract_engine(bytes: &[u8], destination: &Path) -> Result<PathBuf, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Asset, Release, UciEngine, parse_info, save_config, valid_tag, windows_asset};
+    use super::{
+        Asset, Release, UciEngine, parse_info, save_config, scan_nnue_files, valid_tag,
+        windows_asset,
+    };
+    use sha2::{Digest, Sha256};
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+    #[test]
+    fn installed_nnue_options_are_sorted_by_size_and_hashed() {
+        let root = std::env::temp_dir().join(format!(
+            "chesslab-nnue-test-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&root).unwrap();
+        fs::write(root.join("small.nnue"), b"small network").unwrap();
+        fs::write(root.join("large.nnue"), b"larger neural network").unwrap();
+        fs::write(root.join("ignored.txt"), b"not a network").unwrap();
+
+        let networks = scan_nnue_files(root.clone()).unwrap();
+        assert_eq!(networks.len(), 2);
+        assert_eq!(networks[0].name, "large.nnue");
+        assert!(networks[0].size_bytes > networks[1].size_bytes);
+        assert_eq!(networks[1].name, "small.nnue");
+        assert_eq!(
+            networks[1].sha256,
+            format!("{:x}", Sha256::digest(b"small network"))
+        );
+
+        fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn only_verifiable_windows_releases_are_offered() {
         assert!(valid_tag("sf_17.1"));

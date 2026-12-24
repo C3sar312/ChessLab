@@ -1,4 +1,4 @@
-﻿# Codex Handoff — ChessLab
+# Codex Handoff — ChessLab
 
 ## Cosa è stato aggiornato
 - Aggiunto THIRD-PARTY-NOTICES.md nella root per allinearsi agli obblighi informativi della licenza GPL-3.0.
@@ -10,6 +10,7 @@
 - Registrati i comandi Tauri per elencare, salvare e annotare le varianti.
 - Aggiornati README e documentazione del flusso account e della roadmap.
 - Aggiunta la vista Allenamento: esercizi offline dalle posizioni prima di occasioni mancate, errori e blunder nelle revisioni salvate.
+- Le reti NNUE contenute nell'archivio ufficiale della versione Stockfish selezionata vengono installate e verificate automaticamente; la più grande è pre-selezionata e le alternative mostrano la dimensione in MiB.
 - Aggiunto Explorer offline del repertorio di aperture CC0, con conteggi delle linee locali per mossa (non statistiche di partite).
 - Verificato che le statistiche già supportano filtri per colore, apertura e date, periodi e confronto; nessuna duplicazione aggiunta.
 - Allineati i riferimenti dei temi a undici e aggiornate le descrizioni delle funzioni.

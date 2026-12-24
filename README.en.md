@@ -34,19 +34,19 @@
 
 
 
-\---
+---
 
 
 
 ### Why ChessLab?
 
-\- **Local engine with SHA-256 verification:** download and manage Stockfish directly from official releases or add custom UCI engines.
+- **Local engine with SHA-256 verification:** download and manage Stockfish directly from official releases or add custom UCI engines.
 
-\- **Transparent Game Review:** key-move navigation, on-board move badges, and accuracy estimates based on documented heuristics.
+- **Transparent Game Review:** key-move navigation, on-board move badges, and accuracy estimates based on documented heuristics.
 
-\- **Your data stays yours:** local SQLite storage (separate from the installation folder), PGN import, and backup/restore.
+- **Your data stays yours:** local SQLite storage (separate from the installation folder), PGN import, and backup/restore.
 
-\- **Bilingual & modern UI:** English/Italian interface, 11 built-in themes, and adaptive layout.
+- **Bilingual & modern UI:** English/Italian interface, 11 built-in themes, and adaptive layout.
 
 
 
@@ -74,7 +74,7 @@ Select a piece and click a highlighted square, or drag and drop it. Left/Right a
 
 
 
-Under Settings → Appearance you can choose theme, piece set, animations, and sound. Under Game Review → Engine and Resources you can browse Stockfish builds for Windows with available checksums and register other local UCI executables.
+Under Settings → Appearance you can choose theme, piece set, animations, and sound. Under Game Review → Engine and Resources you can browse Stockfish builds for Windows with available checksums and register other local UCI executables. NNUE networks bundled with the selected version are installed and verified automatically; the largest is selected when multiple networks are available, and you can switch to a smaller one. Each network size is shown in MiB.
 
 
 
@@ -86,29 +86,29 @@ The account workflow, desktop views, and settings are described in [docs/account
 
 
 
-\- [x] React and TypeScript project with Vite.
+- [x] React and TypeScript project with Vite.
 
-\- [x] Tauri 2 desktop shell and Rust logging.
+- [x] Tauri 2 desktop shell and Rust logging.
 
-\- [x] Tokio and SQLx with SQLite, data directory separate from installation, and versioned migrations.
+- [x] Tokio and SQLx with SQLite, data directory separate from installation, and versioned migrations.
 
-\- [x] Bilingual interface with chessboard, library, and analysis panel.
+- [x] Bilingual interface with chessboard, library, and analysis panel.
 
-\- [x] Standard PGN import with legal SAN validation, starting FEN, metadata, and per-move positions.
+- [x] Standard PGN import with legal SAN validation, starting FEN, metadata, and per-move positions.
 
-\- [x] SHA-256 deduplication and transactional saving of games and moves in SQLite.
+- [x] SHA-256 deduplication and transactional saving of games and moves in SQLite.
 
-\- [x] History navigation, legal moves on the board, promotion, and temporary local variations.
+- [x] History navigation, legal moves on the board, promotion, and temporary local variations.
 
-\- [x] Import by pasting PGN text directly (including multiple games) or reading from the clipboard.
+- [x] Import by pasting PGN text directly (including multiple games) or reading from the clipboard.
 
-\- [x] Obsidian, Snow, Midnight, and Liquid Glass themes with persistent selection and adaptive layout.
+- [x] Obsidian, Snow, Midnight, and Liquid Glass themes with persistent selection and adaptive layout.
 
-\- [x] Game Review with keyboard navigation, on-board badges, estimated accuracy per color, key moments, missed opportunities, and tricky moves.
+- [x] Game Review with keyboard navigation, on-board badges, estimated accuracy per color, key moments, missed opportunities, and tricky moves.
 
-\- [x] Verified frontend lint/build, Rust formatting, and available Rust tests.
+- [x] Verified frontend lint/build, Rust formatting, and available Rust tests.
 
-\- [ ] Manual verification of the paste/import flow in the desktop window.
+- [ ] Manual verification of the paste/import flow in the desktop window.
 
 
 
@@ -124,16 +124,16 @@ In development mode, the database is stored in `target/dev-data/chesslab.sqlite3
 
 
 
-1\. **Local accounts:** profiles, Argon2id passwords, backup-code recovery, preferences, and per-account statistics.
+1. **Local accounts:** profiles, Argon2id passwords, backup-code recovery, preferences, and per-account statistics.
 
-2\. **Board and games:** PGN import, history, position navigation, and persistent annotated alternative variations are available.
-3\. **Study:** local opening-line exploration from the bundled CC0 repertoire, plus offline exercises generated from saved review mistakes. Repertoire counts are line counts, not game statistics.
-4\. **Stockfish and UCI engines:** Stockfish installation/updates, custom engines and versions, NNUE files with integrity checks, Threads/Hash/MultiPV/depth/time configuration, and extensibility to other engines while complying with GPLv3 obligations.
-5\. **Game Review:** configurable automatic analysis, arrow navigation, eval graph, variations, badges, estimated accuracy per color, key moments, mistakes, missed opportunities, and tricky replies. Classifications are documented ChessLab heuristics, not Chess.com proprietary scores.
-6\. **Lichess:** official APIs, OAuth2 with PKCE, configurable import/sync, filters by date/mode/color/result, deduplication, and automatic analysis of new games (respecting API limits and User-Agent; no scraping).
-7\. **Statistics:** average accuracy, mistakes/blunders, color, opening, daily/monthly/yearly periods, ECharts evaluation graphs, comparisons, and interactive filters are available.
-8\. **Resource Manager:** CPU/core/thread/RAM detection, automatic management of Stockfish threads, Hash, concurrency, and priority, background throttling, and pausing new jobs under critical pressure. Saved jobs restart from the position rather than promising exact mid-search resumption.
-9\. **Themes and UI:** 11 themes and adaptive layout are available; granular customization of colors, animations, board/pieces, graphs, and dashboard are still planned. Italian and English.
+2. **Board and games:** PGN import, history, position navigation, and persistent annotated alternative variations are available.
+3. **Study:** local opening-line exploration from the bundled CC0 repertoire, plus offline exercises generated from saved review mistakes. Repertoire counts are line counts, not game statistics.
+4. **Stockfish and UCI engines:** Stockfish installation/updates, custom engines and versions, NNUE files with integrity checks, Threads/Hash/MultiPV/depth/time configuration, and extensibility to other engines while complying with GPLv3 obligations.
+5. **Game Review:** configurable automatic analysis, arrow navigation, eval graph, variations, badges, estimated accuracy per color, key moments, mistakes, missed opportunities, and tricky replies. Classifications are documented ChessLab heuristics, not Chess.com proprietary scores.
+6. **Lichess:** official APIs, OAuth2 with PKCE, configurable import/sync, filters by date/mode/color/result, deduplication, and automatic analysis of new games (respecting API limits and User-Agent; no scraping).
+7. **Statistics:** average accuracy, mistakes/blunders, color, opening, daily/monthly/yearly periods, ECharts evaluation graphs, comparisons, and interactive filters are available.
+8. **Resource Manager:** CPU/core/thread/RAM detection, automatic management of Stockfish threads, Hash, concurrency, and priority, background throttling, and pausing new jobs under critical pressure. Saved jobs restart from the position rather than promising exact mid-search resumption.
+9. **Themes and UI:** 11 themes and adaptive layout are available; granular customization of colors, animations, board/pieces, graphs, and dashboard are still planned. Italian and English.
 10\. **Data and reports:** SQLite/SQLx with migrations, persistent games/analysis, backup/restore, and PDF export. User data stored outside the installation folder.
 
 
@@ -142,13 +142,13 @@ In development mode, the database is stored in `target/dev-data/chesslab.sqlite3
 
 
 
-\- `src-tauri/src/`: `commands`, `chess`, `engine`, `lichess`, `database`, `analysis`, `statistics`, `backup`, `accounts`, `settings`.
+- `src-tauri/src/`: `commands`, `chess`, `engine`, `lichess`, `database`, `analysis`, `statistics`, `backup`, `accounts`, `settings`.
 
-\- `src/`: `components`, `pages`, `chessboard`, `charts`, `themes`, `localization`, `hooks`, `styles`.
+- `src/`: `components`, `pages`, `chessboard`, `charts`, `themes`, `localization`, `hooks`, `styles`.
 
-\- `src-tauri/migrations/`: SQLx SQLite migrations.
+- `src-tauri/migrations/`: SQLx SQLite migrations.
 
-\- `public/`: static assets; `tests/`: tests for key features.
+- `public/`: static assets; `tests/`: tests for key features.
 
 
 
@@ -156,7 +156,7 @@ In development mode, the database is stored in `target/dev-data/chesslab.sqlite3
 
 
 
-Windows Tauri prerequisites: Rust stable `x86\_64-pc-windows-msvc`, Visual Studio C++ Build Tools, Node.js, and WebView2. Frontend commands: `npm.cmd run dev`, `npm.cmd run build`; desktop: `npm.cmd run tauri dev`. To create portable and release installers with remapped local paths, run `npm.cmd run build:windows`.
+Windows Tauri prerequisites: Rust stable `x86_64-pc-windows-msvc`, Visual Studio C++ Build Tools, Node.js, and WebView2. Frontend commands: `npm.cmd run dev`, `npm.cmd run build`; desktop: `npm.cmd run tauri dev`. To create portable and release installers with remapped local paths, run `npm.cmd run build:windows`.
 
 
 

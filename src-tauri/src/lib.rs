@@ -112,6 +112,7 @@ pub fn run() {
             engine::set_engine,
             engine::install_stockfish,
             engine::resource_status,
+            engine::installed_nnue,
             engine::inspect_nnue,
             engine::set_nnue,
             engine::clear_nnue,

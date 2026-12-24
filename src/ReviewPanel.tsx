@@ -10,6 +10,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 echarts.use([LineChart, GridComponent, TooltipComponent, MarkLineComponent, CanvasRenderer])
 
 interface EngineConfig { path: string; name: string; nnuePath: string | null; nnueSha256: string | null }
+interface NnueFile { path: string; name: string; sizeBytes: number; sha256: string }
 interface Resources {
   threads: number; physicalCores: number | null; totalMemory: number; availableMemory: number
   recommendedThreads: number; recommendedHash: number; critical: boolean
@@ -99,6 +100,7 @@ export function ReviewPanel({ gameId, fen, ply, jump, tryAlternative, onReviewed
   const [path, setPath] = useState('')
   const [nnuePath, setNnuePath] = useState('')
   const [nnueSha, setNnueSha] = useState('')
+  const [nnueFiles, setNnueFiles] = useState<NnueFile[]>([])
   const [depth, setDepth] = useState(12)
   const [threads, setThreads] = useState(1)
   const [hash, setHash] = useState(16)
@@ -115,8 +117,8 @@ export function ReviewPanel({ gameId, fen, ply, jump, tryAlternative, onReviewed
   useEffect(() => {
     let active = true
     void invoke<EngineEntry[]>('list_engines').then(entries => { if (active) setEngines(entries) }).catch(e => { if (active) setError(String(e)) })
-    void Promise.all([invoke<EngineConfig | null>('engine_config'), invoke<Resources>('resource_status')])
-      .then(([c, r]) => { if (active) { setConfig(c); setPath(c?.path ?? ''); setNnuePath(c?.nnuePath ?? ''); setNnueSha(c?.nnueSha256 ?? ''); setResources(r); setThreads(r.recommendedThreads); setHash(r.recommendedHash) } })
+    void Promise.all([invoke<EngineConfig | null>('engine_config'), invoke<Resources>('resource_status'), invoke<NnueFile[]>('installed_nnue')])
+      .then(([c, r, nnue]) => { if (active) { setConfig(c); setPath(c?.path ?? ''); setNnuePath(c?.nnuePath ?? ''); setNnueSha(c?.nnueSha256 ?? ''); setNnueFiles(nnue); setResources(r); setThreads(r.recommendedThreads); setHash(r.recommendedHash) } })
       .catch(e => { if (active) setError(String(e)) })
     if (gameId !== null) void invoke<Review | null>('load_review', { gameId })
       .then(r => { if (active) setReview(r) }).catch(e => { if (active) setError(String(e)) })
@@ -143,6 +145,7 @@ export function ReviewPanel({ gameId, fen, ply, jump, tryAlternative, onReviewed
   async function selectConfig(c: EngineConfig) {
     setConfig(c); setPath(c.path); setNnuePath(c.nnuePath ?? ''); setNnueSha(c.nnueSha256 ?? '')
     setEngines(await invoke<EngineEntry[]>('list_engines'))
+    setNnueFiles(await invoke<NnueFile[]>('installed_nnue'))
   }
   async function loadVersions() {
     setInstalling(true); setError('')
@@ -247,6 +250,18 @@ export function ReviewPanel({ gameId, fen, ply, jump, tryAlternative, onReviewed
       <button className="quiet-button" disabled={installing} onClick={() => void browsePath()}>{it ? 'Sfoglia eseguibile' : 'Browse executable'}</button>
       <button className="quiet-button" disabled={installing || !path.trim()} onClick={() => void savePath()}>{it ? 'Verifica e salva' : 'Verify and save'}</button>
       {config && <details className="nnue-settings"><summary>Stockfish NNUE</summary>
+        {nnueFiles.length > 0 && <>
+          <label>{it ? 'Reti installate con Stockfish' : 'Networks installed with Stockfish'}<select disabled={installing} value={nnueFiles.some(file => file.path === nnuePath) ? nnuePath : ''} onChange={event => {
+            const selected = nnueFiles.find(file => file.path === event.target.value)
+            setNnuePath(selected?.path ?? '')
+            setNnueSha(selected?.sha256 ?? '')
+          }}>
+            <option value="">{it ? 'Scegli una rete' : 'Choose a network'}</option>
+            {nnueFiles.map(file => <option key={file.path} value={file.path}>{file.name} · {(file.sizeBytes / 1024 / 1024).toFixed(1)} MiB</option>)}
+          </select></label>
+          <button className="quiet-button" disabled={installing || !nnuePath || nnueFiles.every(file => file.path !== nnuePath) || nnuePath === config.nnuePath} onClick={() => void saveNnue()}>{it ? 'Usa rete selezionata' : 'Use selected network'}</button>
+          <p className="muted">{it ? 'Le reti incluse nella versione Stockfish sono già installate. La più grande viene selezionata automaticamente; puoi scegliere una rete più piccola.' : 'Networks bundled with this Stockfish version are installed automatically. The largest is selected by default; you can choose a smaller network.'}</p>
+        </>}
         <label>{it ? 'File rete' : 'Network file'}<input value={nnuePath} onChange={e => { setNnuePath(e.target.value); setNnueSha('') }}/></label>
         <button className="quiet-button" disabled={installing} onClick={() => void browseNnue()}>{it ? 'Sfoglia NNUE' : 'Browse NNUE'}</button>
         <button className="quiet-button" disabled={installing || !nnuePath} onClick={() => void inspectNnue()}>SHA-256</button>
