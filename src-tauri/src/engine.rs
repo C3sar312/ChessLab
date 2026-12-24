@@ -443,6 +443,23 @@ impl UciEngine {
         Ok(engine)
     }
 
+    pub async fn export_network(&mut self) -> Result<(), String> {
+        if !self.supports_nnue {
+            return Ok(());
+        }
+        self.send("export_net").await?;
+        self.send("isready").await?;
+        timeout(Duration::from_secs(60), async {
+            loop {
+                if self.line().await? == "readyok" {
+                    return Ok::<(), String>(());
+                }
+            }
+        })
+        .await
+        .map_err(|_| "Il motore non ha terminato l'esportazione della rete NNUE.".to_string())??;
+        Ok(())
+    }
     async fn send(&mut self, command: &str) -> Result<(), String> {
         self.input
             .write_all(format!("{command}\n").as_bytes())
@@ -722,14 +739,14 @@ pub async fn install_stockfish(
     let path = tokio::task::spawn_blocking(move || extract_engine(&bytes, &destination))
         .await
         .map_err(|e| e.to_string())??;
-    let engine = UciEngine::start(&path, 1, 16, 1, false).await?;
-    let mut installed = save_config(
-        pool.inner(),
-        &path,
-        engine.name.clone(),
-        Some(&release.tag_name),
-    )
-    .await?;
+    let mut engine = UciEngine::start(&path, 1, 16, 1, false).await?;
+    if engine.supports_nnue {
+        engine.export_network().await?;
+    }
+    let engine_name = engine.name.clone();
+    drop(engine);
+    let mut installed =
+        save_config(pool.inner(), &path, engine_name, Some(&release.tag_name)).await?;
     let network_root = path
         .parent()
         .ok_or("Cartella del motore non disponibile.")?
@@ -807,6 +824,7 @@ mod tests {
     use sha2::{Digest, Sha256};
     use std::{
         fs,
+        path::Path,
         time::{SystemTime, UNIX_EPOCH},
     };
     #[test]
@@ -882,6 +900,19 @@ mod tests {
         assert!(parse_info("info depth 12 score cp 20 lowerbound pv e2e4", true).is_none());
     }
 
+    #[tokio::test]
+    #[ignore = "Requires STOCKFISH_TEST_PATH pointing to an official Stockfish executable"]
+    async fn stockfish_exports_embedded_network() {
+        let path = std::env::var("STOCKFISH_TEST_PATH").expect("STOCKFISH_TEST_PATH");
+        let engine_path = Path::new(&path);
+        let mut engine = UciEngine::start(engine_path, 1, 16, 1, false)
+            .await
+            .unwrap();
+        assert!(engine.supports_nnue);
+        engine.export_network().await.unwrap();
+        let networks = scan_nnue_files(engine_path.parent().unwrap().to_path_buf()).unwrap();
+        assert!(!networks.is_empty());
+    }
     #[tokio::test]
     #[ignore = "Requires STOCKFISH_TEST_PATH pointing to a trusted UCI executable"]
     async fn stockfish_real_search() {

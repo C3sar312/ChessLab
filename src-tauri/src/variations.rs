@@ -167,7 +167,7 @@ pub async fn update_variation_annotation(
     .bind(annotation)
     .bind(variation_id)
     .bind(&owner_key)
-    .bind(owner_key)
+    .bind(&owner_key)
     .execute(pool.inner())
     .await
     .map_err(|error| error.to_string())?;

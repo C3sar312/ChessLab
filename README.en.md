@@ -74,7 +74,7 @@ Select a piece and click a highlighted square, or drag and drop it. Left/Right a
 
 
 
-Under Settings → Appearance you can choose theme, piece set, animations, and sound. Under Game Review → Engine and Resources you can browse Stockfish builds for Windows with available checksums and register other local UCI executables. NNUE networks bundled with the selected version are installed and verified automatically; the largest is selected when multiple networks are available, and you can switch to a smaller one. Each network size is shown in MiB.
+Under Settings → Appearance you can choose theme, piece set, animations, and sound. Under Game Review → Engine and Resources you can browse Stockfish builds for Windows with available checksums and register other local UCI executables. The NNUE network embedded in the selected Stockfish version is exported, verified, and installed automatically. If multiple networks are available, you can choose which one to use; each size is shown in MiB.
 
 
 
