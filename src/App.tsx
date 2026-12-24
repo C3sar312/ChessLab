@@ -9,6 +9,8 @@ import './App.css'
 
 const ReviewPanel = lazy(() => import('./ReviewPanel').then(module => ({ default: module.ReviewPanel })))
 const Statistics = lazy(() => import('./Statistics'))
+const Training = lazy(() => import('./Training'))
+const OpeningExplorer = lazy(() => import('./OpeningExplorer'))
 const DataSettings = lazy(() => import('./DataSettings'))
 
 type Language = 'it' | 'en'
@@ -17,6 +19,8 @@ interface PositionState { fen: string; turn: 'white' | 'black'; legalMoves: stri
 interface GameSummary { id: number; event: string | null; gameDate: string | null; white: string; black: string; result: string; moveCount: number }
 interface GameMove { ply: number; san: string; fenAfter: string }
 interface GameDetail extends Omit<GameSummary, 'moveCount'> { startingFen: string; moves: GameMove[] }
+interface VariationMove extends GameMove { uci: string }
+interface GameVariation { id: number; startPly: number; moves: VariationMove[]; annotation: string }
 interface ImportResult { imported: number; duplicates: number; gameIds: number[] }
 interface PlayedMove { san: string; position: PositionState }
 interface ReviewMarks { gameId: number; points: { ply: number; san: string | null; classification: string | null }[] }
@@ -41,7 +45,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('chesslab-theme') as Theme) || 'obsidian')
   const [appearance, setAppearance] = useState<AppearancePrefs>(defaultAppearance)
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [view, setView] = useState<'board' | 'library' | 'lichess' | 'statistics'>('board')
+  const [view, setView] = useState<'board' | 'library' | 'lichess' | 'statistics' | 'training' | 'openings'>('board')
   const [panel, setPanel] = useState<'moves' | 'review'>('moves')
   const [modal, setModal] = useState<'import' | 'settings' | 'profile' | null>(null)
   const [settingsTab, setSettingsTab] = useState<'appearance' | 'general' | 'account' | 'sync' | 'data'>('appearance')
@@ -62,8 +66,11 @@ export default function App() {
   const [game, setGame] = useState<GameDetail | null>(null)
   const [reviewMarks, setReviewMarks] = useState<ReviewMarks | null>(null)
   const [ply, setPly] = useState(0)
-  const [line, setLine] = useState<Array<{ san: string; fen: string }>>([])
+  const [line, setLine] = useState<Array<{ san: string; fen: string; uci: string }>>([])
   const [lineCursor, setLineCursor] = useState(0)
+  const [variations, setVariations] = useState<GameVariation[]>([])
+  const [selectedVariation, setSelectedVariation] = useState<number | null>(null)
+  const [variationAnnotation, setVariationAnnotation] = useState('')
   const [flipped, setFlipped] = useState(false)
   const [ghost, setGhost] = useState<{ piece: string; x: number; y: number; size: number } | null>(null)
   const ghostElement = useRef<HTMLDivElement>(null)
@@ -202,7 +209,12 @@ export default function App() {
     } catch (e) { setNotice(String(e)) } finally { setBusy(false) }
   }
   async function openGame(id: number) {
-    try { setGame(await invoke<GameDetail>('load_game', { id })); setPly(0); setLine([]); setLineCursor(0); setSelected(null); setView('board'); setModal(null); setNotice('') }
+    try {
+      const loaded = await invoke<GameDetail>('load_game', { id })
+      const savedVariations = await invoke<GameVariation[]>('list_variations', { gameId: id })
+      setGame(loaded); setVariations(savedVariations); setSelectedVariation(null); setVariationAnnotation('')
+      setPly(0); setLine([]); setLineCursor(0); setSelected(null); setView('board'); setModal(null); setNotice('')
+    }
     catch (e) { setNotice(String(e)) }
   }
   async function importPgn() {
@@ -241,8 +253,9 @@ export default function App() {
     playLock.current = true
     try {
       const p = await invoke<PlayedMove>('play_uci_move', { fen, uci })
-      setLine(l => [...l.slice(0, lineCursor), { san: p.san, fen: p.position.fen }])
+      setLine(l => [...l.slice(0, lineCursor), { san: p.san, fen: p.position.fen, uci }])
       setLineCursor(lineCursor + 1); setSelected(null); setPromotions([])
+      setSelectedVariation(null); setVariationAnnotation('')
       playMoveSound(appearance.sound)
     }
     catch (e) { setNotice(String(e)) }
@@ -254,7 +267,8 @@ export default function App() {
     playLock.current = true
     try {
       const p = await invoke<PlayedMove>('play_uci_move', { fen: beforeFen, uci })
-      setPly(beforePly); setLine([{ san: p.san, fen: p.position.fen }]); setLineCursor(1)
+      setPly(beforePly); setLine([{ san: p.san, fen: p.position.fen, uci }]); setLineCursor(1)
+      setSelectedVariation(null); setVariationAnnotation('')
       setSelected(null); setPromotions([]); playMoveSound(appearance.sound)
     } catch (e) { setNotice(String(e)) }
     finally { playLock.current = false }
@@ -272,14 +286,45 @@ export default function App() {
   }
   function jump(n: number) {
     if (line.length && n >= ply && n <= ply + line.length) setLineCursor(n - ply)
-    else { setPly(Math.max(0, Math.min(game?.moves.length ?? 0, n))); setLine([]); setLineCursor(0) }
+    else {
+      setPly(Math.max(0, Math.min(game?.moves.length ?? 0, n))); setLine([]); setLineCursor(0)
+      setSelectedVariation(null); setVariationAnnotation('')
+    }
     setSelected(null); setPromotions([])
   }
   function returnToGame() {
     setLine([]); setLineCursor(0); setSelected(null); setPromotions([])
+    setSelectedVariation(null); setVariationAnnotation('')
   }
   function newBoard() {
-    setGame(null); setPly(0); returnToGame(); setPanel('moves')
+    setGame(null); setVariations([]); setPly(0); returnToGame(); setPanel('moves')
+  }
+  function openVariation(variation: GameVariation) {
+    setPly(variation.startPly)
+    setLine(variation.moves.map(move => ({ san: move.san, fen: move.fenAfter, uci: move.uci })))
+    setLineCursor(variation.moves.length)
+    setSelectedVariation(variation.id)
+    setVariationAnnotation(variation.annotation)
+    setSelected(null); setPromotions([])
+  }
+  async function saveVariation() {
+    if (!game || !line.length) return
+    try {
+      const variation = await invoke<GameVariation>('save_variation', {
+        gameId: game.id, startPly: ply, moves: line.map(move => move.uci), annotation: variationAnnotation,
+      })
+      setVariations(current => [...current.filter(item => item.id !== variation.id), variation])
+      setSelectedVariation(variation.id); setVariationAnnotation(variation.annotation)
+      setNotice(it ? 'Variante salvata.' : 'Variation saved.')
+    } catch (e) { setNotice(String(e)) }
+  }
+  async function saveVariationAnnotation() {
+    if (selectedVariation === null) return
+    try {
+      await invoke('update_variation_annotation', { variationId: selectedVariation, annotation: variationAnnotation })
+      setVariations(current => current.map(item => item.id === selectedVariation ? { ...item, annotation: variationAnnotation } : item))
+      setNotice(it ? 'Annotazione salvata.' : 'Annotation saved.')
+    } catch (e) { setNotice(String(e)) }
   }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -332,7 +377,7 @@ export default function App() {
     syncGeneration.current++
     try { await invoke('cancel_review') } catch { /* sign-out still clears the session */ }
     try { await invoke('clear_online_session') } catch (e) { setNotice(String(e)); return }
-    setProfile(null); setGame(null); setPly(0); setLine([]); setLineCursor(0); setGames([]); setLichessGames([]); setLichessLoaded(false); setLichessError(''); setModal(null); setView('board'); setNotice(''); setSyncStatus('')
+    setProfile(null); setGame(null); setVariations([]); setSelectedVariation(null); setVariationAnnotation(''); setPly(0); setLine([]); setLineCursor(0); setGames([]); setLichessGames([]); setLichessLoaded(false); setLichessError(''); setModal(null); setView('board'); setNotice(''); setSyncStatus('')
   }
   function changeAppearance(value: AppearancePrefs) {
     setAppearance(value); localStorage.setItem('chesslab-appearance-' + ownerKey, JSON.stringify(value))
@@ -387,8 +432,8 @@ export default function App() {
   })
   if (!profile) return <AccessScreen language={language} onEnter={enterProfile}/>
   return <main className="app-shell">
-    <header className="topbar"><div className="brand"><span className="brand-icon"><Mark/></span><strong>ChessLab</strong></div>
-      <nav className="tabs"><button className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}>{it ? 'Analisi' : 'Analysis'}</button><button className={view === 'library' || view === 'lichess' ? 'active' : ''} onClick={() => setView('library')}>{it ? 'Libreria' : 'Library'}</button><button className={view === 'statistics' ? 'active' : ''} onClick={() => setView('statistics')}>{it ? 'Statistiche' : 'Statistics'}</button></nav>
+    <header className="topbar"><div className="brand"><span className="brand-icon"><Mark/></span><span className="brand-wordmark"><strong>ChessLab</strong><small>{it ? 'STUDIO SCACCHI LOCALE' : 'LOCAL CHESS STUDIO'}</small></span></div>
+      <nav className="tabs" aria-label={it ? 'Sezioni principali' : 'Main sections'}><button aria-current={view === 'board' ? 'page' : undefined} className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}>{it ? 'Analisi' : 'Analysis'}</button><button aria-current={view === 'library' || view === 'lichess' ? 'page' : undefined} className={view === 'library' || view === 'lichess' ? 'active' : ''} onClick={() => setView('library')}>{it ? 'Libreria' : 'Library'}</button><button aria-current={view === 'training' ? 'page' : undefined} className={view === 'training' ? 'active' : ''} onClick={() => setView('training')}>{it ? 'Allenamento' : 'Training'}</button><button aria-current={view === 'openings' ? 'page' : undefined} className={view === 'openings' ? 'active' : ''} onClick={() => setView('openings')}>{it ? 'Aperture' : 'Openings'}</button><button aria-current={view === 'statistics' ? 'page' : undefined} className={view === 'statistics' ? 'active' : ''} onClick={() => setView('statistics')}>{it ? 'Statistiche' : 'Statistics'}</button></nav>
       <div className="top-actions"><button className="primary-button" onClick={() => void showImport()}>+ {it ? 'Importa PGN' : 'Import PGN'}</button></div>
     </header>
     <section className="desktop-workspace">
@@ -409,6 +454,18 @@ export default function App() {
           {panel === 'review' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><ReviewPanel key={game?.id ?? 'free'} gameId={game?.id ?? null} fen={fen} ply={ply} onReviewed={setReviewMarks} jump={n => { setPly(Math.max(0, Math.min(game?.moves.length ?? 0, n))); setLine([]); setLineCursor(0); setSelected(null); setPromotions([]) }} tryAlternative={(n, uci) => void tryAlternative(n, uci)} it={it}/></Suspense> :
           <div className="history"><div className="history-head"><strong>{it ? 'Cronologia' : 'Move history'}</strong><span>{moves.length}</span></div>
             <div className="move-list">{moves.length ? moves.map((m, i) => <button key={i} className={m.ply === ply + lineCursor ? 'current' : ''} onClick={() => jump(m.ply)}>{Math.ceil(m.ply / 2)}{m.ply % 2 ? '.' : '…'} {m.san}</button>) : <p className="muted">{it ? 'Seleziona un pezzo o apri una partita dalla libreria.' : 'Select a piece or open a game from the library.'}</p>}</div>
+              {game && <section className="variation-panel">
+                <strong>{it ? 'Varianti salvate' : 'Saved variations'}</strong>
+                {variations.map(variation => <button key={variation.id} className={selectedVariation === variation.id ? 'selected-variation' : ''} onClick={() => openVariation(variation)}>
+                  {Math.ceil((variation.startPly + 1) / 2)}{(variation.startPly + 1) % 2 ? '.' : '…'} {variation.moves.map(move => move.san).join(' ')}
+                </button>)}
+                {line.length > 0 && <button className="quiet-button" onClick={() => void saveVariation()}>{it ? 'Salva variante' : 'Save variation'}</button>}
+                {(line.length > 0 || selectedVariation !== null) && <label>
+                  {it ? 'Annotazione' : 'Annotation'}
+                  <textarea value={variationAnnotation} maxLength={2000} onChange={event => setVariationAnnotation(event.target.value)} rows={2}/>
+                </label>}
+                {selectedVariation !== null && <button className="quiet-button" onClick={() => void saveVariationAnnotation()}>{it ? 'Salva annotazione' : 'Save annotation'}</button>}
+              </section>}
             <div className="move-controls"><button onClick={() => jump(0)} aria-label="First">|◀</button><button onClick={() => jump(ply + lineCursor - 1)} aria-label="Previous">◀</button><button onClick={() => jump(ply + lineCursor + 1)} aria-label="Next">▶</button><button onClick={() => jump(moves.length)} aria-label="Last">▶|</button></div>
           </div>}
           <div className="panel-foot">
@@ -418,7 +475,7 @@ export default function App() {
             <button className="quiet-button" onClick={() => setFlipped(v => !v)}>{it ? 'Gira scacchiera' : 'Flip board'}</button>
           </div>
         </aside>
-      </div> : view === 'statistics' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><Statistics it={it} openGame={id => void openGame(id)}/></Suspense> : view === 'lichess' ? <div className="library-view">
+      </div> : view === 'training' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><Training it={it} openGame={id => void openGame(id)}/></Suspense> : view === 'openings' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><OpeningExplorer it={it}/></Suspense> : view === 'statistics' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><Statistics it={it} openGame={id => void openGame(id)}/></Suspense> : view === 'lichess' ? <div className="library-view">
         <div className="library-head"><div><p className="eyebrow">Lichess · {profile.username}</p><h1>{it ? 'Le tue partite' : 'Your games'}</h1></div>
           <div className="dialog-actions"><button className="quiet-button" onClick={() => setView('library')}>{it ? 'Libreria' : 'Library'}</button><button className="quiet-button" disabled={busy} onClick={() => void browseLichess()}>{it ? 'Aggiorna' : 'Refresh'}</button></div></div>
         <div className="stats-filters">

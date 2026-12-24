@@ -9,7 +9,7 @@ pub struct PositionState {
     pub legal_moves: Vec<String>,
 }
 
-fn parse_position(fen: &str) -> Result<Chess, String> {
+pub(crate) fn parse_position(fen: &str) -> Result<Chess, String> {
     Fen::from_ascii(fen.as_bytes())
         .map_err(|error| format!("FEN non valido: {error}"))?
         .into_position(CastlingMode::Standard)

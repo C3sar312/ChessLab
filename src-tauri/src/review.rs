@@ -98,7 +98,7 @@ fn position(fen: &str) -> Option<Chess> {
         .ok()
 }
 
-fn san_to_uci(fen: &str, san: &str) -> Option<String> {
+pub(crate) fn san_to_uci(fen: &str, san: &str) -> Option<String> {
     let board = position(fen)?;
     let mv = san.parse::<San>().ok()?.to_move(&board).ok()?;
     Some(mv.to_uci(CastlingMode::Standard).to_string())

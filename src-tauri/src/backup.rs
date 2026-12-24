@@ -77,7 +77,7 @@ async fn validate(path: &Path) -> Result<SqlitePool, String> {
             .fetch_one(&pool)
             .await
             .map_err(|e| e.to_string())?;
-    if check != "ok" || owner.as_deref() != Some("ChessLab") || !matches!(version, Some(1..=9)) {
+    if check != "ok" || owner.as_deref() != Some("ChessLab") || !matches!(version, Some(1..=10)) {
         pool.close().await;
         return Err("Backup non valido o creato da una versione più recente.".into());
     }

@@ -9,7 +9,7 @@ Il profilo locale contiene nome, hash Argon2id della password e hash del codice 
 ## Viste e stati
 
 - Accesso, creazione e recupero mostrano gli errori restituiti dal backend. Durante OAuth il browser esterno gestisce il consenso e il callback locale scade dopo tre minuti.
-- Analisi mostra scacchiera, cronologia e varianti temporanee. Libreria apre una partita del profilo attivo.
+- Analisi mostra scacchiera, cronologia e varianti temporanee. Le varianti di una partita possono essere salvate con annotazioni e riaperte dalla stessa schermata. Libreria apre una partita del profilo attivo; Allenamento usa le revisioni salvate e Aperture esplora il repertorio locale CC0.
 - Importazione accetta testo o file PGN fino a 20 MB. Per i profili online può recuperare PGN dalle API. Chess.com richiede la scelta del mese.
 - Il pannello account in basso a destra apre il profilo. L’ingranaggio apre le impostazioni di aspetto, lingua e account.
 - Le finestre mantengono fisso il contenitore. Cronologia, libreria e finestre di dialogo possono scorrere internamente.
