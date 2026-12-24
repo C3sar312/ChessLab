@@ -14,6 +14,8 @@
 - Verificato che le statistiche già supportano filtri per colore, apertura e date, periodi e confronto; nessuna duplicazione aggiunta.
 - Allineati i riferimenti dei temi a undici e aggiornate le descrizioni delle funzioni.
 - Le statistiche richieste sono già presenti; eventuali estensioni future dovrebbero aggiungere un filtro realmente nuovo, non replicare quelli esistenti.
+- Rifinite le schermate Analisi, Allenamento e Aperture con gerarchia e navigazione coerenti, cornici scacchiera condivise e layout adattivo.
+- La direzione visiva usa le variabili dei temi ChessLab e convenzioni di navigazione familiari; non copiare marchio, asset o styling proprietari di Chess.com.
 
 ## Note per Codex
 - Non ricreare o reintrodurre AGENTS.md a meno che non venga richiesto esplicitamente.

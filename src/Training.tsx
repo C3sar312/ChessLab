@@ -127,7 +127,7 @@ export default function Training({ it, openGame }: { it: boolean; openGame: (id:
         </div> : <div className="training-content">
           <div className="training-board-wrap">
             <p className="muted">{it ? 'Tocca a' : 'To move'} {fen.split(' ')[1] === 'w' ? (it ? 'Bianco' : 'White') : (it ? 'Nero' : 'Black')}</p>
-            <div className="training-board-frame">
+            <div className="training-board-frame board-surface">
               <div className="board training-board">{squares.map((piece, i) => {
                 const square = String.fromCharCode(97 + i % 8) + (8 - Math.floor(i / 8))
                 const target = selected && legalMoves.some(move => move.slice(0, 2) === selected && move.slice(2, 4) === square)

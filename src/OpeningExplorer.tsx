@@ -68,14 +68,16 @@ export default function OpeningExplorer({ it }: { it: boolean }) {
     <div className="explorer-content">
       <div className="explorer-board-wrap">
         <p className="muted">{currentOpening ?? (it ? 'Segui una linea per esplorare le aperture note.' : 'Follow a line to explore known openings.')}</p>
-        <div className="board explorer-board">{squares.map((piece, i) => {
-          const square = String.fromCharCode(97 + i % 8) + (8 - Math.floor(i / 8))
-          return <div key={square} data-square={square} className={`square ${(i % 8 + Math.floor(i / 8)) % 2 ? 'dark' : 'light'}`}>
-            {piece && <ChessPiece piece={piece} style="staunton"/>}
-            {i >= 56 && <small className="file-label">{square[0]}</small>}
-            {i % 8 === 0 && <small className="rank-label">{square[1]}</small>}
-          </div>
-        })}</div>
+        <div className="explorer-board-frame board-surface">
+          <div className="board explorer-board">{squares.map((piece, i) => {
+            const square = String.fromCharCode(97 + i % 8) + (8 - Math.floor(i / 8))
+            return <div key={square} data-square={square} className={`square ${(i % 8 + Math.floor(i / 8)) % 2 ? 'dark' : 'light'}`}>
+              {piece && <ChessPiece piece={piece} style="staunton"/>}
+              {i >= 56 && <small className="file-label">{square[0]}</small>}
+              {i % 8 === 0 && <small className="rank-label">{square[1]}</small>}
+            </div>
+          })}</div>
+        </div>
       </div>
       <div className="explorer-lines">
         <h2>{it ? 'Linee dal repertorio' : 'Repertoire moves'}</h2>
