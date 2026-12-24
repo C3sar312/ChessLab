@@ -14,6 +14,7 @@ mod online;
 mod openings;
 mod review;
 mod statistics;
+mod training;
 mod variations;
 
 #[tauri::command]
@@ -124,9 +125,11 @@ pub fn run() {
             backup::stage_restore,
             backup::cancel_restore,
             backup::export_review_pdf,
+            openings::explore_openings,
             variations::list_variations,
             variations::save_variation,
-            variations::update_variation_annotation
+            variations::update_variation_annotation,
+            training::training_puzzles
         ])
         .run(tauri::generate_context!())
         .expect("failed to run ChessLab");

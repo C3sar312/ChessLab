@@ -9,6 +9,8 @@ import './App.css'
 
 const ReviewPanel = lazy(() => import('./ReviewPanel').then(module => ({ default: module.ReviewPanel })))
 const Statistics = lazy(() => import('./Statistics'))
+const Training = lazy(() => import('./Training'))
+const OpeningExplorer = lazy(() => import('./OpeningExplorer'))
 const DataSettings = lazy(() => import('./DataSettings'))
 
 type Language = 'it' | 'en'
@@ -43,7 +45,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('chesslab-theme') as Theme) || 'obsidian')
   const [appearance, setAppearance] = useState<AppearancePrefs>(defaultAppearance)
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [view, setView] = useState<'board' | 'library' | 'lichess' | 'statistics'>('board')
+  const [view, setView] = useState<'board' | 'library' | 'lichess' | 'statistics' | 'training' | 'openings'>('board')
   const [panel, setPanel] = useState<'moves' | 'review'>('moves')
   const [modal, setModal] = useState<'import' | 'settings' | 'profile' | null>(null)
   const [settingsTab, setSettingsTab] = useState<'appearance' | 'general' | 'account' | 'sync' | 'data'>('appearance')
@@ -431,7 +433,7 @@ export default function App() {
   if (!profile) return <AccessScreen language={language} onEnter={enterProfile}/>
   return <main className="app-shell">
     <header className="topbar"><div className="brand"><span className="brand-icon"><Mark/></span><strong>ChessLab</strong></div>
-      <nav className="tabs"><button className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}>{it ? 'Analisi' : 'Analysis'}</button><button className={view === 'library' || view === 'lichess' ? 'active' : ''} onClick={() => setView('library')}>{it ? 'Libreria' : 'Library'}</button><button className={view === 'statistics' ? 'active' : ''} onClick={() => setView('statistics')}>{it ? 'Statistiche' : 'Statistics'}</button></nav>
+      <nav className="tabs"><button className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}>{it ? 'Analisi' : 'Analysis'}</button><button className={view === 'library' || view === 'lichess' ? 'active' : ''} onClick={() => setView('library')}>{it ? 'Libreria' : 'Library'}</button><button className={view === 'training' ? 'active' : ''} onClick={() => setView('training')}>{it ? 'Allenamento' : 'Training'}</button><button className={view === 'openings' ? 'active' : ''} onClick={() => setView('openings')}>{it ? 'Aperture' : 'Openings'}</button><button className={view === 'statistics' ? 'active' : ''} onClick={() => setView('statistics')}>{it ? 'Statistiche' : 'Statistics'}</button></nav>
       <div className="top-actions"><button className="primary-button" onClick={() => void showImport()}>+ {it ? 'Importa PGN' : 'Import PGN'}</button></div>
     </header>
     <section className="desktop-workspace">
@@ -473,7 +475,7 @@ export default function App() {
             <button className="quiet-button" onClick={() => setFlipped(v => !v)}>{it ? 'Gira scacchiera' : 'Flip board'}</button>
           </div>
         </aside>
-      </div> : view === 'statistics' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><Statistics it={it} openGame={id => void openGame(id)}/></Suspense> : view === 'lichess' ? <div className="library-view">
+      </div> : view === 'training' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><Training it={it} openGame={id => void openGame(id)}/></Suspense> : view === 'openings' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><OpeningExplorer it={it}/></Suspense> : view === 'statistics' ? <Suspense fallback={<p className="muted">{it ? 'Caricamento…' : 'Loading…'}</p>}><Statistics it={it} openGame={id => void openGame(id)}/></Suspense> : view === 'lichess' ? <div className="library-view">
         <div className="library-head"><div><p className="eyebrow">Lichess · {profile.username}</p><h1>{it ? 'Le tue partite' : 'Your games'}</h1></div>
           <div className="dialog-actions"><button className="quiet-button" onClick={() => setView('library')}>{it ? 'Libreria' : 'Library'}</button><button className="quiet-button" disabled={busy} onClick={() => void browseLichess()}>{it ? 'Aggiorna' : 'Refresh'}</button></div></div>
         <div className="stats-filters">

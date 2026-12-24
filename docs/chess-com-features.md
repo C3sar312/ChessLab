@@ -9,12 +9,12 @@ Questa mappa descrive aree funzionali comparabili. Non implica accesso ai serviz
 | Gioco | Partite online e giornaliere, bot, tornei, varianti, club, leghe e simuls. | Studio locale della scacchiera e varianti. Avversari online e tornei richiedono un servizio separato. |
 | Game Review | Precisione, classificazioni, grafico, momenti chiave, spiegazioni, righe suggerite e riprova. | Revisione con Stockfish, grafico e navigazione, badge, precisione stimata per colore, errori, occasioni mancate, mosse insidiose, righe suggerite e prova della prima scelta. Etichette e formula sono euristiche ChessLab. |
 | Analisi | Righe del motore, grafico, suggerimenti, varianti e analisi manuale. | Analisi UCI locale, valutazioni, navigazione con frecce e varianti alternative persistenti con annotazioni. |
-| Explorer | Mosse e risultati da partite di maestri, proprie partite e giocatori. | Identificazione delle aperture via dati CC0 Lichess; statistiche per mossa e archivio esplorabile sono da completare. |
-| Puzzle | Puzzle giornalieri e a tema, rating, Rush, Battle e modalità personalizzate. | Non ancora disponibile. Priorità: esercizi derivati dalle occasioni mancate nelle proprie partite. |
+| Explorer | Mosse e risultati da partite di maestri, proprie partite e giocatori. | Explorer offline delle linee incluse CC0; mostra aperture e quante linee locali contengono una mossa, non risultati di partite. Explorer statistico basato su partite resta da realizzare con una fonte dati adeguata. |
+| Puzzle | Puzzle giornalieri e a tema, rating, Rush, Battle e modalità personalizzate. | Esercizi offline generati da occasioni mancate, errori e blunder delle Game Review salvate; nessun rating o puzzle online. |
 | Lezioni | Corsi, percorsi, esercizi e video. | Non ancora disponibile. I contenuti e i video Chess.com non sono inclusi. |
-| Statistiche | Precisione, prestazioni per tempo e apertura, pattern tattici, insight e classifiche. | Statistiche su partite, colori, aperture, periodi, precisione stimata ed errori; filtri e confronti aggiuntivi da completare. |
+| Statistiche | Precisione, prestazioni per tempo e apertura, pattern tattici, insight e classifiche. | Precisione stimata ed errori con filtri per colore, apertura e date, andamento giornaliero/mensile/annuale e confronto tra partite. |
 | Profilo e comunità | Profili, amici, club, chat e attività. | Profili locali e sincronizzazione/importazione Lichess. Comunità e chat richiedono un servizio online. |
-| Personalizzazione | Temi per pezzi, scacchiera e sfondo. | Otto temi, colori, quattro set di pezzi e suoni. |
+| Personalizzazione | Temi per pezzi, scacchiera e sfondo. | Undici temi, colori, quattro set di pezzi e suoni. |
 
 ## Criteri Game Review ChessLab
 
@@ -27,10 +27,9 @@ Queste regole non riproducono il punteggio o le classificazioni proprietarie Che
 
 ## Sequenza di sviluppo
 
-1. Costruire un Explorer usando dati ottenibili lecitamente e documentarne provenienza e limiti.
-2. Aggiungere esercizi tattici generati dalle partite personali e poi sessioni di allenamento.
+1. Estendere l’Explorer con statistiche da partite solo se è disponibile una fonte dati lecita e documentata.
+2. Ampliare l’allenamento con sessioni, ripasso degli esercizi e progressi locali.
 3. Aggiungere gioco locale contro un motore UCI, con orologio e livelli.
-4. Estendere filtri e confronti statistici.
-5. Valutare servizi online separati per gioco competitivo, tornei e comunità.
+4. Valutare servizi online separati per gioco competitivo, tornei e comunità.
 
 Ogni voce diventa disponibile dopo un flusso funzionante, gestione degli errori e verifica. Le API esterne devono rispettare termini, licenze e limiti d'uso; non è previsto scraping.

@@ -46,7 +46,7 @@
 
 \- **Your data stays yours:** local SQLite storage (separate from the installation folder), PGN import, and backup/restore.
 
-\- **Bilingual & modern UI:** English/Italian interface, 4 built-in themes (*Obsidian, Snow, Midnight, Liquid Glass*), and adaptive layout.
+\- **Bilingual & modern UI:** English/Italian interface, 11 built-in themes, and adaptive layout.
 
 
 
@@ -126,21 +126,15 @@ In development mode, the database is stored in `target/dev-data/chesslab.sqlite3
 
 1\. **Local accounts:** profiles, Argon2id passwords, backup-code recovery, preferences, and per-account statistics.
 
-2\. **Board and games:** PGN import, history, and position navigation are available. Variations created on the board are temporary; persistent variations and analysis will be built with Shakmaty.
-
-3\. **Stockfish and UCI engines:** Stockfish installation/updates, custom engines and versions, NNUE files with integrity checks, Threads/Hash/MultiPV/depth/time configuration, and extensibility to other engines while complying with GPLv3 obligations.
-
-4\. **Game Review:** configurable automatic analysis, arrow navigation, eval graph, variations, badges, estimated accuracy per color, key moments, mistakes, missed opportunities, and tricky replies. Classifications are documented ChessLab heuristics, not Chess.com proprietary scores.
-
-5\. **Lichess:** official APIs, OAuth2 with PKCE, configurable import/sync, filters by date/mode/color/result, deduplication, and automatic analysis of new games (respecting API limits and User-Agent; no scraping).
-
-6\. **Statistics:** average accuracy, mistakes/blunders, color, opening, daily/monthly/yearly periods, ECharts evaluation graphs, comparisons, and interactive filters.
-
-7\. **Resource Manager:** CPU/core/thread/RAM detection, automatic management of Stockfish threads, Hash, concurrency, and priority, background throttling, and pausing new jobs under critical pressure. Saved jobs restart from the position rather than promising exact mid-search resumption.
-
-8\. **Themes and UI:** Obsidian, Snow, Midnight, and Liquid Glass themes plus adaptive layout are available; granular customization of colors, animations, board/pieces, graphs, and dashboard are still planned. Italian and English.
-
-9\. **Data and reports:** SQLite/SQLx with migrations, persistent games/analysis, backup/restore, and PDF export. User data stored outside the installation folder.
+2\. **Board and games:** PGN import, history, position navigation, and persistent annotated alternative variations are available.
+3\. **Study:** local opening-line exploration from the bundled CC0 repertoire, plus offline exercises generated from saved review mistakes. Repertoire counts are line counts, not game statistics.
+4\. **Stockfish and UCI engines:** Stockfish installation/updates, custom engines and versions, NNUE files with integrity checks, Threads/Hash/MultiPV/depth/time configuration, and extensibility to other engines while complying with GPLv3 obligations.
+5\. **Game Review:** configurable automatic analysis, arrow navigation, eval graph, variations, badges, estimated accuracy per color, key moments, mistakes, missed opportunities, and tricky replies. Classifications are documented ChessLab heuristics, not Chess.com proprietary scores.
+6\. **Lichess:** official APIs, OAuth2 with PKCE, configurable import/sync, filters by date/mode/color/result, deduplication, and automatic analysis of new games (respecting API limits and User-Agent; no scraping).
+7\. **Statistics:** average accuracy, mistakes/blunders, color, opening, daily/monthly/yearly periods, ECharts evaluation graphs, comparisons, and interactive filters are available.
+8\. **Resource Manager:** CPU/core/thread/RAM detection, automatic management of Stockfish threads, Hash, concurrency, and priority, background throttling, and pausing new jobs under critical pressure. Saved jobs restart from the position rather than promising exact mid-search resumption.
+9\. **Themes and UI:** 11 themes and adaptive layout are available; granular customization of colors, animations, board/pieces, graphs, and dashboard are still planned. Italian and English.
+10\. **Data and reports:** SQLite/SQLx with migrations, persistent games/analysis, backup/restore, and PDF export. User data stored outside the installation folder.
 
 
 

@@ -34,8 +34,8 @@ h1,h2,p { margin:0 }
 .brand { gap:9px;font-size:19px;letter-spacing:-.7px }
 .brand-icon { color:var(--accent) }
 .tabs,.top-actions,.dialog-actions,.move-controls,.form-links { display:flex;align-items:center;gap:8px }
-.tabs { align-self:stretch;gap:4px }
-.tabs button { border:0;border-bottom:2px solid transparent;background:transparent;padding:0 12px;color:var(--muted) }
+.tabs { align-self:stretch;gap:4px;min-width:0;overflow-x:auto;flex:1 }
+.tabs button { flex-shrink:0;white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;padding:0 12px;color:var(--muted) }
 .tabs button.active { color:var(--ink);border-color:var(--accent) }
 .top-actions { margin-left:auto }
 .primary-button,.quiet-button,.access-option,.text-button,.close { border:1px solid var(--line);border-radius:6px;background:var(--raised);padding:8px 13px;font-weight:600 }
@@ -192,6 +192,21 @@ textarea { width:100%;min-height:130px;resize:vertical;font-family:Consolas,mono
 .stats-chart { height:200px;min-height:160px;width:100% }
 .stats-compare>div { flex:1;min-width:180px }
 .stats-view h2 { font-size:18px }
+.training-content,.explorer-content { min-height:0;flex:1;overflow:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);align-items:start;gap:clamp(16px,3vw,36px) }
+.training-board-wrap,.explorer-board-wrap { width:min(100%,560px);display:grid;gap:8px;margin:auto }
+.training-board-frame { width:100%;aspect-ratio:1;position:relative }
+.training-board { width:100%;height:100%;aspect-ratio:1 }
+.explorer-board { width:100%;height:auto;aspect-ratio:1 }
+.training-details,.explorer-lines { display:grid;align-content:start;gap:12px;min-width:0 }
+.training-details h2,.explorer-lines h2 { font-size:18px }
+.training-success { color:var(--accent);font-weight:650 }
+.training-empty { padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--muted) }
+.explorer-choice-list { max-height:55dvh;overflow:auto;display:grid;gap:5px }
+.explorer-choice { display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--raised);text-align:left }
+.explorer-choice:hover { border-color:var(--accent) }
+.explorer-choice span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted) }
+.explorer-choice small { color:var(--muted);white-space:nowrap }
+.move-sequence { padding:10px;border:1px solid var(--line);border-radius:5px;background:var(--raised);font-family:Consolas,monospace;overflow-wrap:anywhere }
 @media(max-height:520px) {
   .analysis-panel { gap:5px }
   .evaluation-chart { height:105px;min-height:105px }
@@ -199,4 +214,7 @@ textarea { width:100%;min-height:130px;resize:vertical;font-family:Consolas,mono
 @media(max-width:720px), (max-height:520px) {
   .panel-foot { display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:4px;flex-shrink:0 }
   .panel-foot button { white-space:nowrap;font-size:11px;padding:3px 6px }
+  .training-content,.explorer-content { grid-template-columns:1fr;gap:14px }
+  .training-board-wrap,.explorer-board-wrap { width:min(100%,calc(100dvh - 260px));max-width:480px }
+  .training-details,.explorer-lines { width:100% }
 }

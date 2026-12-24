@@ -22,7 +22,7 @@
 - **Motore locale con verifica SHA-256:** scarica e gestisci Stockfish direttamente dalle release ufficiali o aggiungi altri motori UCI.
 - **Game Review trasparente:** navigazione per mosse chiave, badge sulla scacchiera e precisioni basate su euristiche documentate.
 - **Dati sempre tuoi:** salvataggio locale in SQLite (separato dalla cartella di installazione), importazione PGN e backup/ripristino.
-- **Interfaccia bilingue e moderna:** italiano/inglese, 4 temi inclusi (*Obsidian, Snow, Midnight, Liquid Glass*) e layout adattivo.
+- **Interfaccia bilingue e moderna:** italiano/inglese, 11 temi inclusi e layout adattivo.
 
 ## Avvio e distribuzione Windows
 
@@ -50,8 +50,12 @@ Il flusso account, le viste desktop e le impostazioni sono descritti in [docs/ac
 - [x] Deduplicazione SHA-256 e salvataggio transazionale di partite e mosse in SQLite.
 - [x] Navigazione della cronologia, mosse legali sulla scacchiera, promozione e variazioni locali temporanee.
 - [x] Importazione incollando direttamente il testo PGN (anche piu partite) o leggendo gli appunti tramite il pulsante dedicato.
-- [x] Temi Obsidian, Snow, Midnight e Liquid Glass con scelta persistente e layout adattivo per finestre piccole e grandi.
+- [x] Undici temi con scelta persistente e layout adattivo per finestre piccole e grandi.
 - [x] Game Review con navigazione per tasti, badge sulla scacchiera, precisione stimata per colore, momenti chiave, occasioni mancate e mosse insidiose.
+- [x] Varianti alternative persistenti con annotazioni per profilo.
+- [x] Allenamento offline generato dagli errori delle Game Review salvate.
+- [x] Explorer offline delle linee di apertura incluse con licenza CC0; i conteggi sono linee del repertorio, non statistiche di partite.
+- [x] Statistiche con filtri per colore, apertura e date, andamento per periodo e confronto tra partite.
 - [x] Verificati lint e build frontend, formattazione Rust e test Rust disponibili.
 - [ ] Verifica manuale del flusso di incolla/import nella finestra desktop.
 
@@ -66,9 +70,9 @@ In modalità sviluppo il database è in `target/dev-data/chesslab.sqlite3`. Le b
 3. **Stockfish e motori UCI**: installazione/aggiornamento Stockfish, motori personalizzati e versioni, file NNUE con verifica d'integrità, configurazione Threads/Hash/MultiPV/profondità/tempo, estendibilità ad altri motori. Rispettare GPLv3 e obblighi di distribuzione.
 4. **Game Review**: analisi automatica configurabile, navigazione con frecce, grafico, varianti, badge, precisione stimata per colore, momenti chiave, errori, occasioni mancate e risposte insidiose. Le classificazioni sono euristiche ChessLab documentate; non equivalgono ai punteggi o alle categorie proprietarie Chess.com.
 5. **Lichess**: API ufficiali, OAuth2 con PKCE, importazione e sincronizzazione configurabile, filtri per data/modalità/colore/risultato, deduplicazione e analisi automatica delle nuove partite. Rispettare limiti API e User-Agent identificativo; vietato scraping.
-6. **Statistiche**: precisione media, errori/blunder, colore, apertura, periodi giornalieri/mensili/annuali, grafici di valutazione ECharts, confronti e filtri interattivi.
+6. **Statistiche**: precisione media, errori/blunder, colore, apertura, periodi giornalieri/mensili/annuali, grafici di valutazione ECharts, confronti e filtri interattivi sono disponibili.
 7. **Resource Manager**: rilevamento CPU/core/thread/RAM, gestione automatica di thread Stockfish, Hash, concorrenza e priorità, riduzione delle risorse in background, sospensione nuovi lavori sotto pressione critica. I lavori salvati ripartono dalla posizione: non promettere la ripresa esatta della ricerca interrotta.
-8. **Temi e interfaccia**: i temi Obsidian, Snow, Midnight e Liquid Glass e il layout adattivo sono disponibili; personalizzazione dettagliata di colori, animazioni, scacchiera e pezzi, grafico e dashboard restano da realizzare. Italiano e inglese.
+8. **Temi e interfaccia**: 11 temi e layout adattivo sono disponibili; personalizzazione dettagliata di colori, animazioni, scacchiera e pezzi, grafico e dashboard restano da realizzare. Italiano e inglese.
 9. **Dati e report**: SQLite/SQLx con migrazioni, partite e analisi persistenti, backup/ripristino ed esportazione PDF. Dati utente fuori dalla cartella d'installazione.
 
 ## Architettura prevista

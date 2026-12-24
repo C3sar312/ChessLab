@@ -71,3 +71,11 @@ senza perdita confrontabile sono escluse dalla media. Le statistiche per
 colore riguardano il colore della mossa. Le aperture assenti nel PGN rimangono
 sconosciute. Le partite già importate prima della migrazione possono non avere
 un'apertura registrata.
+
+## Allenamento dalle revisioni
+
+La vista Allenamento genera esercizi offline dalle posizioni prima di mosse
+classificate come occasione mancata, errore o blunder. La soluzione deriva
+dalla prima linea migliore salvata nella revisione; non viene effettuata una
+nuova ricerca del motore. Sono proposti fino a 100 esercizi delle partite
+revisionate più recenti. I tentativi e i progressi non sono persistenti.
