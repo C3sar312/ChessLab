@@ -2,6 +2,21 @@
 
 Tutte le modifiche rilevanti di **ChessLab** sono documentate in questo file.
 
+## [0.5.0] - 2026-12-26
+
+### Audio stile Lichess / Chess.com
+- Nuovo motore audio Web Audio API in `src/moveSound.ts` con suoni dedicati: `move`, `capture`, `castle`, `check`, `promote`, `illegal`, `lowTime`, `gameEnd` e `uiClick`.
+
+### Frecce, Badge SVG e Pezzi
+- Nuovo overlay vettoriale `src/BoardArrow.tsx` allineato al centro delle caselle (Bianco/Nero, `pointer-events: none`).
+- Badge di classificazione circolare SVG stile Chess.com con tooltip `epLoss` in `src/MoveBadge.tsx`.
+- 5 nuovi set di pezzi SVG leggeri (`neo`, `merida`, `wood`, `minimal`, `glass`) selezionabili in **Impostazioni → Aspetto**.
+
+### Fix UI & Release
+- Scacchiera fissa (non scrollabile) in *Allenamento* e *Aperture* con scroll solo sul pannello destro.
+- Pulsante **Gira scacchiera** aggiunto in *Allenamento* e *Aperture*.
+- Aggiornata versione a `0.5.0` in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` e `src-tauri/tauri.conf.json`.
+
 ## [0.4.0] - 2026-12-26
 
 ### Bug fix UI & Usabilità
