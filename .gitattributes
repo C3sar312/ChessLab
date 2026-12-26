@@ -1,0 +1,2 @@
+# Normalize SQL migrations to LF so sqlx checksums are identical across Windows and Linux
+src-tauri/migrations/*.sql text eol=lf
