@@ -43,9 +43,11 @@ export default function Training({ it, openGame }: { it: boolean; openGame: (id:
   const [revealed, setRevealed] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [attempts, setAttempts] = useState(0)
+  const [flipped, setFlipped] = useState(false)
   const playLock = useRef(false)
   const puzzle = puzzles[index]
   const squares = useMemo(() => fen ? parseFen(fen) : [], [fen])
+  const displaySquares = useMemo(() => flipped ? [...squares].reverse() : squares, [squares, flipped])
 
   useEffect(() => {
     let active = true
@@ -128,10 +130,11 @@ export default function Training({ it, openGame }: { it: boolean; openGame: (id:
           <div className="training-board-wrap">
             <p className="muted">{it ? 'Tocca a' : 'To move'} {fen.split(' ')[1] === 'w' ? (it ? 'Bianco' : 'White') : (it ? 'Nero' : 'Black')}</p>
             <div className="training-board-frame board-surface">
-              <div className="board training-board">{squares.map((piece, i) => {
-                const square = String.fromCharCode(97 + i % 8) + (8 - Math.floor(i / 8))
+              <div className="board training-board">{displaySquares.map((piece, i) => {
+                const realIdx = flipped ? 63 - i : i
+                const square = String.fromCharCode(97 + realIdx % 8) + (8 - Math.floor(realIdx / 8))
                 const target = selected && legalMoves.some(move => move.slice(0, 2) === selected && move.slice(2, 4) === square)
-                return <button key={square} data-square={square} className={`square ${(i % 8 + Math.floor(i / 8)) % 2 ? 'dark' : 'light'} ${selected === square ? 'selected' : ''} ${target ? 'target' : ''}`} onClick={() => chooseSquare(square)} aria-label={square}>
+                return <button key={square} data-square={square} className={`square ${(realIdx % 8 + Math.floor(realIdx / 8)) % 2 ? 'dark' : 'light'} ${selected === square ? 'selected' : ''} ${target ? 'target' : ''}`} onClick={() => chooseSquare(square)} aria-label={square}>
                   {piece && <ChessPiece piece={piece} style="staunton"/>}
                   {i >= 56 && <small className="file-label">{square[0]}</small>}
                   {i % 8 === 0 && <small className="rank-label">{square[1]}</small>}
@@ -151,6 +154,7 @@ export default function Training({ it, openGame }: { it: boolean; openGame: (id:
               {!solved && !revealed && <button className="quiet-button" onClick={() => setRevealed(true)}>{it ? 'Mostra soluzione' : 'Reveal solution'}</button>}
               {(solved || revealed) && <button className="primary-button" onClick={next}>{it ? 'Prossimo esercizio' : 'Next exercise'}</button>}
               <button className="quiet-button" onClick={() => openGame(puzzle.gameId)}>{it ? 'Apri partita' : 'Open game'}</button>
+              <button className="quiet-button" onClick={() => setFlipped(value => !value)}>{it ? 'Gira scacchiera' : 'Flip board'}</button>
             </div>
             {attempts > 0 && <small className="muted">{it ? `Tentativi: ${attempts}` : `Attempts: ${attempts}`}</small>}
           </div>

@@ -17,8 +17,10 @@ export default function OpeningExplorer({ it }: { it: boolean }) {
   const [result, setResult] = useState<{ fen: string; choices: OpeningChoice[]; error: string | null } | null>(null)
   const [actionError, setActionError] = useState('')
   const [acting, setActing] = useState(false)
+  const [flipped, setFlipped] = useState(false)
   const actionLock = useRef(false)
   const squares = useMemo(() => parseFen(fen), [fen])
+  const displaySquares = useMemo(() => flipped ? [...squares].reverse() : squares, [squares, flipped])
   const currentResult = result?.fen === fen ? result : null
   const choices = currentResult?.choices ?? []
   const loading = currentResult === null
@@ -63,15 +65,16 @@ export default function OpeningExplorer({ it }: { it: boolean }) {
 
   return <section className="library-view explorer-view">
     <div className="library-head"><div><p className="eyebrow">{it ? 'Repertorio locale CC0' : 'Local CC0 repertoire'}</p><h1>{it ? 'Explorer delle aperture' : 'Opening explorer'}</h1></div>
-      <div className="dialog-actions"><button className="quiet-button" disabled={!history.length} onClick={back}>{it ? 'Indietro' : 'Back'}</button><button className="quiet-button" onClick={reset}>{it ? 'Ricomincia' : 'Reset'}</button></div>
+      <div className="dialog-actions"><button className="quiet-button" onClick={() => setFlipped(value => !value)}>{it ? 'Gira scacchiera' : 'Flip board'}</button><button className="quiet-button" disabled={!history.length} onClick={back}>{it ? 'Indietro' : 'Back'}</button><button className="quiet-button" onClick={reset}>{it ? 'Ricomincia' : 'Reset'}</button></div>
     </div>
     <div className="explorer-content">
       <div className="explorer-board-wrap">
         <p className="muted">{currentOpening ?? (it ? 'Segui una linea per esplorare le aperture note.' : 'Follow a line to explore known openings.')}</p>
         <div className="explorer-board-frame board-surface">
-          <div className="board explorer-board">{squares.map((piece, i) => {
-            const square = String.fromCharCode(97 + i % 8) + (8 - Math.floor(i / 8))
-            return <div key={square} data-square={square} className={`square ${(i % 8 + Math.floor(i / 8)) % 2 ? 'dark' : 'light'}`}>
+          <div className="board explorer-board">{displaySquares.map((piece, i) => {
+            const realIdx = flipped ? 63 - i : i
+            const square = String.fromCharCode(97 + realIdx % 8) + (8 - Math.floor(realIdx / 8))
+            return <div key={square} data-square={square} className={`square ${(realIdx % 8 + Math.floor(realIdx / 8)) % 2 ? 'dark' : 'light'}`}>
               {piece && <ChessPiece piece={piece} style="staunton"/>}
               {i >= 56 && <small className="file-label">{square[0]}</small>}
               {i % 8 === 0 && <small className="rank-label">{square[1]}</small>}

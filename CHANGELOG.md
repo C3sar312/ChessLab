@@ -2,6 +2,31 @@
 
 Tutte le modifiche rilevanti di **ChessLab** sono documentate in questo file.
 
+## [0.4.0] - 2026-12-26
+
+### Bug fix UI & Usabilità
+- Risolto taglio verticale della scacchiera in *Allenamento* e *Aperture* (`src/App.css`).
+- Rimossa doppia scrollbar nella lista linee in *Aperture* (`src/App.css`).
+- Sistemato clipping della barra filtri in *Statistiche* (`src/App.css`).
+- Ampliata area lista mosse in *Game Review* (`src/App.css`).
+- Aggiunto pulsante **Gira scacchiera / Flip board** in `src/Training.tsx` e `src/OpeningExplorer.tsx`.
+
+### Game Review fedele a Chess.com (Fase 1)
+- Nuovo modulo `src/expectedPoints.ts` con modello **Expected Points** logistico, tutte le **11 classificazioni** (`book`, `brilliant`, `great`, `best`, `excellent`, `good`, `tricky`, `inaccuracy`, `miss`, `mistake`, `blunder`), stima **Game Rating** e **Punti Skill**.
+
+### Suite completa Puzzle (Fase 2)
+- Esteso `src/puzzles.ts` con **Daily Puzzle** (5 vite), **Puzzle Rated** (Elo dinamico), **Puzzle Rush** (`rush3`, `rush5`, `survival`, 3 strike) e **Custom Puzzles** (filtro tema e retry degli errori).
+
+### Practice / Drills & Master Games (Fase 3)
+- Nuovo modulo `src/drills.ts` con finali teorici (*Re+Donna, Re+Torre, Opposizione, Philidor*), aperture con codice ECO (*Italiana, Siciliana*) e *Master Games* (*Morphy — Opera Game*).
+
+### Esperienza di gioco avanzata (Fase 4)
+- Nuovo modulo `src/playPrefs.ts` con `PlayPreferences` (`passAndPlay`, `autoFlip`, `confirmMove`, `muted`), avvisi tempo (`clockWarningLevel`), categorie bot (`botTier`) e record locali V/P/S.
+
+### Release e stabilità CI
+- Aggiunto `.gitattributes` per normalizzare i fine riga LF delle migrazioni SQLite su Windows e Linux.
+- Aggiornata versione a `0.4.0` in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` e `src-tauri/tauri.conf.json`.
+
 ## [0.3.0] - 2026-12-26
 
 ### Correzioni strutturali (Fase 1)

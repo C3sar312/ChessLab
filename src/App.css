@@ -169,7 +169,7 @@ textarea { width:100%;min-height:130px;resize:vertical;font-family:Consolas,mono
 .review-score strong,.review-count b { font-size:17px }
 .review-score strong { color:var(--accent) }
 .review-navigation button { flex:1;padding:5px 8px;white-space:nowrap }
-.review-move-list { max-height:150px;min-height:70px;overflow:auto;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px }
+.review-move-list { max-height:220px;min-height:110px;overflow:auto;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px }
 .review-move-list button { display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;background:var(--raised);border:1px solid transparent;border-radius:4px;padding:4px 6px;min-width:0 }
 .review-move-list button[aria-current="true"] { border-color:var(--accent) }
 .review-move-list small { font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis }
@@ -185,8 +185,8 @@ textarea { width:100%;min-height:130px;resize:vertical;font-family:Consolas,mono
 .engine-fields label { flex:1;min-width:65px }
 .evaluation-chart { height:130px;min-height:110px;width:100% }
 .review-panel progress { width:100%;accent-color:var(--accent) }
-.stats-scroll { min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px }
-.stats-filters,.stats-metrics,.stats-compare { display:flex;gap:12px;flex-wrap:wrap }
+.stats-scroll { min-height:0;flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-top:4px }
+.stats-filters,.stats-metrics,.stats-compare { display:flex;gap:12px;flex-wrap:wrap;flex-shrink:0 }
 .stats-filters label,.stats-compare>div { display:grid;gap:5px }
 .stats-filters label { color:var(--muted);font-size:12px }
 .settings-fields .check-label { display:flex;align-items:center;gap:8px }
@@ -198,7 +198,7 @@ textarea { width:100%;min-height:130px;resize:vertical;font-family:Consolas,mono
 .stats-compare>div { flex:1;min-width:180px }
 .stats-view h2 { font-size:18px }
 .training-content,.explorer-content { min-height:0;flex:1;overflow:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);align-items:start;gap:clamp(16px,3vw,36px) }
-.training-board-wrap,.explorer-board-wrap { width:min(100%,560px);display:grid;gap:8px;margin:auto }
+.training-board-wrap,.explorer-board-wrap { width:min(100%,calc(100dvh - 250px),540px);display:grid;gap:8px;margin:auto }
 .training-board-frame { width:100%;aspect-ratio:1;position:relative }
 .training-board,.explorer-board { width:100%;height:100%;aspect-ratio:1;border-radius:4px }
 .training-view,.explorer-view { max-width:1500px;margin:0 auto }
@@ -210,7 +210,7 @@ textarea { width:100%;min-height:130px;resize:vertical;font-family:Consolas,mono
 .training-empty { padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--muted) }
 .board-surface { padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 14px 36px #0002 }
 .training-board-frame,.explorer-board-frame { width:100%;aspect-ratio:1 }
-.explorer-choice-list { max-height:55dvh;overflow:auto;display:grid;gap:5px }
+.explorer-choice-list { display:grid;gap:5px }
 .explorer-choice { display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left }
 .explorer-choice:hover { background:var(--raised) }
 .explorer-choice strong { font-family:Consolas,monospace;font-size:16px;color:var(--accent) }
