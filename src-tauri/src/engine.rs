@@ -327,6 +327,8 @@ pub struct UciEngine {
     output: Lines<BufReader<ChildStdout>>,
     pub name: String,
     supports_nnue: bool,
+    pub supports_limit_strength: bool,
+    pub uci_elo_range: Option<(u32, u32)>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -369,6 +371,8 @@ impl UciEngine {
             output: BufReader::new(output).lines(),
             name: String::new(),
             supports_nnue: false,
+            supports_limit_strength: false,
+            uci_elo_range: None,
         };
         timeout(Duration::from_secs(15), async {
             engine.send("uci").await?;
@@ -379,6 +383,12 @@ impl UciEngine {
                 }
                 if line.starts_with("option name EvalFile type ") {
                     engine.supports_nnue = true;
+                }
+                if line.starts_with("option name UCI_LimitStrength type ") {
+                    engine.supports_limit_strength = true;
+                }
+                if line.starts_with("option name UCI_Elo type ") {
+                    engine.uci_elo_range = parse_spin_range(&line);
                 }
                 if line == "uciok" {
                     break;
@@ -460,6 +470,39 @@ impl UciEngine {
         .map_err(|_| "Il motore non ha terminato l'esportazione della rete NNUE.".to_string())??;
         Ok(())
     }
+
+    pub async fn set_strength(&mut self, elo: Option<u32>) -> Result<(), String> {
+        if !self.supports_limit_strength {
+            return Ok(());
+        }
+        match elo {
+            Some(target) => {
+                self.send("setoption name UCI_LimitStrength value true")
+                    .await?;
+                let clamped = match self.uci_elo_range {
+                    Some((min, max)) => target.clamp(min, max),
+                    None => target,
+                };
+                self.send(&format!("setoption name UCI_Elo value {clamped}"))
+                    .await?;
+            }
+            None => {
+                self.send("setoption name UCI_LimitStrength value false")
+                    .await?;
+            }
+        }
+        self.send("isready").await?;
+        timeout(Duration::from_secs(10), async {
+            loop {
+                if self.line().await? == "readyok" {
+                    return Ok::<(), String>(());
+                }
+            }
+        })
+        .await
+        .map_err(|_| "Il motore non risponde dopo la configurazione Elo.".to_string())??;
+        Ok(())
+    }
     async fn send(&mut self, command: &str) -> Result<(), String> {
         self.input
             .write_all(format!("{command}\n").as_bytes())
@@ -504,12 +547,16 @@ impl UciEngine {
             let mut lines: BTreeMap<usize, EngineLine> = BTreeMap::new();
             loop {
                 if *cancel.borrow() {
+                    let _ = self.send("stop").await;
                     return Err("Analisi annullata.".into());
                 }
                 let line = tokio::select! {
                     changed = cancel.changed() => {
                         let _ = changed;
-                        if *cancel.borrow() { return Err("Analisi annullata.".into()); }
+                        if *cancel.borrow() {
+                            let _ = self.send("stop").await;
+                            return Err("Analisi annullata.".into());
+                        }
                         continue;
                     }
                     line = self.line() => line?,
@@ -525,9 +572,14 @@ impl UciEngine {
             }
             Ok::<_, String>(lines.into_values().collect::<Vec<_>>())
         })
-        .await
-        .map_err(|_| "Tempo massimo per la posizione superato.".to_string())??;
-        Ok(result)
+        .await;
+        match result {
+            Ok(inner) => inner,
+            Err(_) => {
+                let _ = self.send("stop").await;
+                Err("Tempo massimo per la posizione superato.".to_string())
+            }
+        }
     }
 }
 
@@ -535,6 +587,21 @@ impl Drop for UciEngine {
     fn drop(&mut self) {
         let _ = self.child.start_kill();
     }
+}
+
+fn parse_spin_range(line: &str) -> Option<(u32, u32)> {
+    let words: Vec<_> = line.split_whitespace().collect();
+    let min = words
+        .iter()
+        .position(|w| *w == "min")
+        .and_then(|i| words.get(i + 1))
+        .and_then(|v| v.parse().ok())?;
+    let max = words
+        .iter()
+        .position(|w| *w == "max")
+        .and_then(|i| words.get(i + 1))
+        .and_then(|v| v.parse().ok())?;
+    Some((min, max))
 }
 
 fn parse_info(line: &str, white: bool) -> Option<(usize, EngineLine)> {
@@ -635,7 +702,7 @@ fn windows_asset(release: &Release) -> Option<&Asset> {
 #[tauri::command]
 pub async fn stockfish_versions() -> Result<Vec<String>, String> {
     let releases: Vec<Release> = reqwest::Client::builder()
-        .user_agent("ChessLab/0.1")
+        .user_agent(concat!("ChessLab/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_secs(30))
         .build()
         .map_err(|e| e.to_string())?
@@ -673,7 +740,7 @@ pub async fn install_stockfish(
     }
     let _guard = InstallGuard(&state.0);
     let http = reqwest::Client::builder()
-        .user_agent("ChessLab/0.1")
+        .user_agent(concat!("ChessLab/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_secs(300))
         .build()
         .map_err(|e| e.to_string())?;

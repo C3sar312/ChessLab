@@ -57,6 +57,24 @@ pub async fn import_pgn(
             continue;
         }
 
+        let game_pgn = if parsed_games.len() == 1 {
+            pgn.clone()
+        } else {
+            let mut out = String::new();
+            for (k, v) in &game.tags {
+                out.push_str(&format!("[{k} \"{}\"]\n", v.replace('"', "\\\"")));
+            }
+            out.push('\n');
+            for (i, m) in game.moves.iter().enumerate() {
+                if i % 2 == 0 {
+                    out.push_str(&format!("{}. ", i / 2 + 1));
+                }
+                out.push_str(&m.san);
+                out.push(' ');
+            }
+            out.push_str(game.tags.get("Result").map(String::as_str).unwrap_or("*"));
+            out
+        };
         let result = sqlx::query(
             "INSERT INTO games (source_hash, source_name, event, site, game_date, round, white, black, result, starting_fen, pgn, owner_key, opening) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
@@ -70,7 +88,7 @@ pub async fn import_pgn(
         .bind(game.tags.get("Black").map(String::as_str).unwrap_or("Black"))
         .bind(game.tags.get("Result").map(String::as_str).unwrap_or("*"))
         .bind(&game.starting_fen)
-        .bind(&pgn)
+        .bind(&game_pgn)
         .bind(&owner_key)
         .bind(game.tags.get("Opening").map(String::as_str))
         .execute(&mut *transaction)

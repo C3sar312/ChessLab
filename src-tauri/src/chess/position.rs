@@ -7,6 +7,11 @@ pub struct PositionState {
     pub fen: String,
     pub turn: &'static str,
     pub legal_moves: Vec<String>,
+    pub is_check: bool,
+    pub is_checkmate: bool,
+    pub is_stalemate: bool,
+    pub is_insufficient_material: bool,
+    pub is_game_over: bool,
 }
 
 pub(crate) fn parse_position(fen: &str) -> Result<Chess, String> {
@@ -25,6 +30,11 @@ pub fn state(position: &Chess) -> PositionState {
             .iter()
             .map(|chess_move| chess_move.to_uci(CastlingMode::Standard).to_string())
             .collect(),
+        is_check: position.is_check(),
+        is_checkmate: position.is_checkmate(),
+        is_stalemate: position.is_stalemate(),
+        is_insufficient_material: position.is_insufficient_material(),
+        is_game_over: position.is_game_over(),
     }
 }
 

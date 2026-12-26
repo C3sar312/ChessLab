@@ -1,12 +1,13 @@
 use sqlx::{
     SqlitePool,
-    sqlite::{SqliteConnectOptions, SqlitePoolOptions},
+    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
 };
-use std::{fs, io, path::PathBuf};
+use std::{fs, io, path::PathBuf, time::Duration};
 use tauri::Manager;
 
 mod accounts;
 mod backup;
+mod bot;
 mod chess;
 mod commands;
 mod engine;
@@ -70,7 +71,9 @@ pub fn run() {
             let options = SqliteConnectOptions::new()
                 .filename(&path)
                 .create_if_missing(true)
-                .foreign_keys(true);
+                .foreign_keys(true)
+                .journal_mode(SqliteJournalMode::Wal)
+                .busy_timeout(Duration::from_secs(5));
             let pool = tauri::async_runtime::block_on(async {
                 SqlitePoolOptions::new()
                     .max_connections(5)
@@ -120,6 +123,7 @@ pub fn run() {
             review::load_review,
             review::cancel_review,
             review::analyze_position,
+            bot::bot_move,
             statistics::statistics,
             backup::backup_database,
             backup::restore_pending,
